@@ -2599,7 +2599,7 @@ class QradarConnector(BaseConnector):
         # Get the offense ID
         offense_id = phantom.get_str_val(param, QRADAR_JSON_OFFENSE_ID, None)
         if offense_id:
-            if len(where_clause):
+            if where_clause:
                 where_clause += " and"
             if self._has_offense:
                 where_clause += f" hasOffense='true' and InOffense({offense_id})"
@@ -2940,7 +2940,7 @@ class QradarConnector(BaseConnector):
 
         # Get the offense id
         if offense_id:
-            if len(where_clause):
+            if where_clause:
                 where_clause += " and"
             if self._has_offense:
                 where_clause += f" hasOffense='true' and InOffense({offense_id})"
