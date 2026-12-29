@@ -116,16 +116,24 @@ class QradarConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, QRADAR_VALIDATE_INTEGER.format(param=key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, QRADAR_VALIDATE_INTEGER.format(param=key)
+                    ), None
 
                 parameter = int(parameter)
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, QRADAR_VALIDATE_INTEGER.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, QRADAR_VALIDATE_INTEGER.format(param=key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, QRADAR_VALIDATE_INTEGER_NEGETIVE_ERROR.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, QRADAR_VALIDATE_INTEGER_NEGETIVE_ERROR.format(param=key)
+                ), None
             if not allow_zero and parameter == 0:
-                return action_result.set_status(phantom.APP_ERROR, QRADAR_ERROR_INVALID_PARAM.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, QRADAR_ERROR_INVALID_PARAM.format(param=key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -172,10 +180,17 @@ class QradarConnector(BaseConnector):
             resp_json = response.json()
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {error_message}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {error_message}"
+                ),
+                None,
+            )
 
         if not isinstance(resp_json, dict):
-            return f"Unexpected JSON error response from server. Status Code: {response.status_code}"
+            return (
+                f"Unexpected JSON error response from server. Status Code: {response.status_code}"
+            )
 
         error_code = resp_json.get("code", "Not Found")
         error_message = resp_json.get("message", "Not Found")
@@ -233,7 +248,9 @@ class QradarConnector(BaseConnector):
                 except Exception as e:
                     error_message = self._get_error_message_from_exception(e)
                     result.set_status(
-                        phantom.APP_ERROR, f"{QRADAR_ERROR_REST_API_CALL_FAILED}. {QRADAR_BASIC_AUTH_ERROR_MESSAGE}", error_message
+                        phantom.APP_ERROR,
+                        f"{QRADAR_ERROR_REST_API_CALL_FAILED}. {QRADAR_BASIC_AUTH_ERROR_MESSAGE}",
+                        error_message,
                     )
                     return r
 
@@ -262,7 +279,9 @@ class QradarConnector(BaseConnector):
                 except Exception as e:
                     error_message = self._get_error_message_from_exception(e)
                     result.set_status(
-                        phantom.APP_ERROR, f"{QRADAR_ERROR_REST_API_CALL_FAILED}. {QRADAR_AUTH_TOKEN_ERROR_MESSAGE}", error_message
+                        phantom.APP_ERROR,
+                        f"{QRADAR_ERROR_REST_API_CALL_FAILED}. {QRADAR_AUTH_TOKEN_ERROR_MESSAGE}",
+                        error_message,
                     )
                     return r
         else:
@@ -276,12 +295,16 @@ class QradarConnector(BaseConnector):
                 )
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
-                result.set_status(phantom.APP_ERROR, f"{QRADAR_ERROR_REST_API_CALL_FAILED}. {error_message}")
+                result.set_status(
+                    phantom.APP_ERROR, f"{QRADAR_ERROR_REST_API_CALL_FAILED}. {error_message}"
+                )
 
         # Set the status to error
         if phantom.is_success(result.get_status()):
             if r is None:
-                result.set_status(phantom.APP_ERROR, QRADAR_ERROR_REST_API_CALL_FAILED_RESPONSE_NONE)
+                result.set_status(
+                    phantom.APP_ERROR, QRADAR_ERROR_REST_API_CALL_FAILED_RESPONSE_NONE
+                )
 
         if hasattr(result, "add_debug_data"):
             # It's ok if r.text is None, dump that
@@ -311,13 +334,13 @@ class QradarConnector(BaseConnector):
         if username and password:
             try:
                 user_pass = f"{username}:{password}"
-                auth_string = "Basic {}".format(base64.b64encode(user_pass.encode("ascii")).decode("ascii"))
+                auth_string = "Basic {}".format(
+                    base64.b64encode(user_pass.encode("ascii")).decode("ascii")
+                )
 
                 self._auth["Authorization"] = auth_string
             except Exception:
-                error_message = (
-                    "Error occurred while generating authorization headers. Please check the credentials in the asset configuration parameters."
-                )
+                error_message = "Error occurred while generating authorization headers. Please check the credentials in the asset configuration parameters."
                 self.set_status(phantom.APP_ERROR, error_message)
                 return phantom.APP_ERROR
 
@@ -363,7 +386,9 @@ class QradarConnector(BaseConnector):
             return self.get_status()
 
         # Validate 'offense_ingest_start_time', 'event_ingest_end_time' and 'max_events_per_offense' configuration parameters
-        ret_val, self._max_events_per_offense = self._validate_integer(self, self._max_events_per_offense, QRADAR_MAX_EVENTS_PER_OFFENSE)
+        ret_val, self._max_events_per_offense = self._validate_integer(
+            self, self._max_events_per_offense, QRADAR_MAX_EVENTS_PER_OFFENSE
+        )
         if phantom.is_fail(ret_val):
             return self.get_status()
         ret_val, self._offense_ingest_start_time = self._validate_integer(
@@ -371,7 +396,9 @@ class QradarConnector(BaseConnector):
         )
         if phantom.is_fail(ret_val):
             return self.get_status()
-        ret_val, self._event_ingest_end_time = self._validate_integer(self, self._event_ingest_end_time, QRADAR_EVENT_INGEST_END_TIME, True)
+        ret_val, self._event_ingest_end_time = self._validate_integer(
+            self, self._event_ingest_end_time, QRADAR_EVENT_INGEST_END_TIME, True
+        )
         if phantom.is_fail(ret_val):
             return self.get_status()
 
@@ -380,7 +407,9 @@ class QradarConnector(BaseConnector):
                 self._cef_value_map = json.loads(self._cef_value_map, strict=False)
                 cef_value_map = self._cef_value_map.copy()
                 for key, value in list(cef_value_map.items()):
-                    integer_pattern = re.findall(QRADAR_CEF_VALUE_MAP_INT_PATTERN, key, re.IGNORECASE)
+                    integer_pattern = re.findall(
+                        QRADAR_CEF_VALUE_MAP_INT_PATTERN, key, re.IGNORECASE
+                    )
                     if integer_pattern:
                         del self._cef_value_map[key]
                         self._cef_value_map[float(integer_pattern[0][0])] = value
@@ -390,7 +419,9 @@ class QradarConnector(BaseConnector):
             cef_map_error_message = "Error cef_value_map is not in the valid expected JSON format"
             self.save_progress(cef_map_error_message)
             error_message = self._get_error_message_from_exception(e)
-            self.set_status(phantom.APP_ERROR, f"{cef_map_error_message}. Error message: {error_message}")
+            self.set_status(
+                phantom.APP_ERROR, f"{cef_map_error_message}. Error message: {error_message}"
+            )
             return phantom.APP_ERROR
 
         self._on_poll_action_result = None
@@ -401,7 +432,9 @@ class QradarConnector(BaseConnector):
         self._artifact_max = config.get(QRADAR_JSON_ARTIFACT_MAX_DEF)
 
         # Validate 'artifact_max' configuration parameter
-        ret_val, self._artifact_max = self._validate_integer(self, self._artifact_max, QRADAR_ARTIFACT_MAX_KEY)
+        ret_val, self._artifact_max = self._validate_integer(
+            self, self._artifact_max, QRADAR_ARTIFACT_MAX_KEY
+        )
         if phantom.is_fail(ret_val):
             return self.get_status()
 
@@ -451,7 +484,9 @@ class QradarConnector(BaseConnector):
     def _sanitize_ingested_value(self, value):
         if isinstance(value, str):
             value = value.strip(" \r\n").replace("\u0000", "")
-            return "".join(character for character in value if unicodedata.category(character) != "Cf")
+            return "".join(
+                character for character in value if unicodedata.category(character) != "Cf"
+            )
         if isinstance(value, dict):
             return {key: self._sanitize_ingested_value(item) for key, item in value.items()}
         if isinstance(value, list):
@@ -506,7 +541,11 @@ class QradarConnector(BaseConnector):
         self.debug_print("event: ", event)
         self.debug_print("cef: ", cef)
 
-        get_ph_severity = lambda x: phantom.SEVERITY_LOW if x <= 3 else (phantom.SEVERITY_MEDIUM if x <= 7 else phantom.SEVERITY_HIGH)
+        get_ph_severity = lambda x: (
+            phantom.SEVERITY_LOW
+            if x <= 3
+            else (phantom.SEVERITY_MEDIUM if x <= 7 else phantom.SEVERITY_HIGH)
+        )
 
         # Keep run_automation true for every artifact, it will trigger the automation once.
         # From Splunk SOAR version 5.0.0 behavior is changed, and automation will only trigger once for whole batch.
@@ -517,7 +556,9 @@ class QradarConnector(BaseConnector):
             "source_data_identifier": event["qid"],
             "name": event["qidname_qid"],
             "type": "network",  # TODO: need to find a better way to map QRadar data to this field
-            "severity": phantom.SEVERITY_MEDIUM if ("severity" not in event) else get_ph_severity(event["severity"]),
+            "severity": phantom.SEVERITY_MEDIUM
+            if ("severity" not in event)
+            else get_ph_severity(event["severity"]),
             "container_id": container_id,
             "run_automation": True,
         }
@@ -540,7 +581,9 @@ class QradarConnector(BaseConnector):
         response = self._call_api("ariel/databases", "get", action_result)
 
         if phantom.is_fail(action_result.get_status()):
-            self.save_progress(f"Error occurred while connecting QRadar instance with Server Hostname | IP : {self._server}")
+            self.save_progress(
+                f"Error occurred while connecting QRadar instance with Server Hostname | IP : {self._server}"
+            )
             self.save_progress(QRADAR_ERROR_CONNECTIVITY_TEST)
             self.save_progress("The call_api failed: ", action_result.get_message())
             self.debug_print("The call_api failed: ", action_result.get_status())
@@ -597,13 +640,25 @@ class QradarConnector(BaseConnector):
         return dateutil.parser.parse(datestring.upper(), tzinfos=tzinfos, default=default_time)
 
     def _utcctime(self, et):
-        return datetime.utcfromtimestamp(float(et) / 1000).replace(tzinfo=dateutil.tz.tzutc()).strftime("%a %b %d %H:%M:%S %Y %Z %z")
+        return (
+            datetime.utcfromtimestamp(float(et) / 1000)
+            .replace(tzinfo=dateutil.tz.tzutc())
+            .strftime("%a %b %d %H:%M:%S %Y %Z %z")
+        )
 
     def _utciso(self, et):
-        return datetime.utcfromtimestamp(float(et) / 1000).replace(tzinfo=dateutil.tz.tzutc()).isoformat()
+        return (
+            datetime.utcfromtimestamp(float(et) / 1000)
+            .replace(tzinfo=dateutil.tz.tzutc())
+            .isoformat()
+        )
 
     def _utc_string(self, et):
-        return datetime.utcfromtimestamp(float(et) / 1000).replace(tzinfo=dateutil.tz.tzutc()).strftime("%Y-%m-%d %H:%M:%S%z")
+        return (
+            datetime.utcfromtimestamp(float(et) / 1000)
+            .replace(tzinfo=dateutil.tz.tzutc())
+            .strftime("%Y-%m-%d %H:%M:%S%z")
+        )
 
     def _createfilter(self, param, action_result):
         start_time = None
@@ -611,8 +666,14 @@ class QradarConnector(BaseConnector):
         reqfilter = None
 
         # first determine if there are any offenses requested, if so, no need to limit time range
-        offense_ids_value = phantom.get_value(param, phantom.APP_JSON_CONTAINER_ID, phantom.get_value(param, QRADAR_JSON_OFFENSE_ID, ""))
-        offense_ids_supplied = offense_ids_value is not None and str(offense_ids_value).strip().casefold() not in {"", "none"}
+        offense_ids_value = phantom.get_value(
+            param,
+            phantom.APP_JSON_CONTAINER_ID,
+            phantom.get_value(param, QRADAR_JSON_OFFENSE_ID, ""),
+        )
+        offense_ids_supplied = offense_ids_value is not None and str(
+            offense_ids_value
+        ).strip().casefold() not in {"", "none"}
         offense_ids_list = str(offense_ids_value) if offense_ids_supplied else ""
 
         # clean up the string and parse into list, assume whitespace and commas as separators
@@ -626,13 +687,17 @@ class QradarConnector(BaseConnector):
                     if len(x.strip()) > 0 and int(x.strip()) >= 0:
                         interim_offense_ids_list.append(f"{int(x.strip())}")
                 except Exception:
-                    self.debug_print(f"In Alternate Ingestion workflow for fetching offenses, the provided offense: {x} is not valid")
+                    self.debug_print(
+                        f"In Alternate Ingestion workflow for fetching offenses, the provided offense: {x} is not valid"
+                    )
 
             offense_ids_list = interim_offense_ids_list
 
             if not offense_ids_list:
                 return (
-                    action_result.set_status(phantom.APP_ERROR, "Please provide valid offense ID|s"),
+                    action_result.set_status(
+                        phantom.APP_ERROR, "Please provide valid offense ID|s"
+                    ),
                     None,
                     None,
                     None,
@@ -641,7 +706,9 @@ class QradarConnector(BaseConnector):
 
         if len(offense_ids_list) > 0:
             reqfilter = "({})".format(" or ".join(["id=" + str(x) for x in offense_ids_list]))
-            self.save_progress("Retrieving the following IDs: {}".format(", ".join(offense_ids_list)))
+            self.save_progress(
+                "Retrieving the following IDs: {}".format(", ".join(offense_ids_list))
+            )
         else:
             # List of precedences for determining start_time
             # 1. if the param has a start time, use what's in the param
@@ -654,12 +721,16 @@ class QradarConnector(BaseConnector):
                 if self._is_on_poll and not self._is_manual_poll:
                     raw_checkpoint = self._state.get("last_saved_ingest_time")
                     if raw_checkpoint is not None:
-                        saved_checkpoint = self._normalize_ingest_checkpoint(raw_checkpoint, int(time.time()) * 1000)
+                        saved_checkpoint = self._normalize_ingest_checkpoint(
+                            raw_checkpoint, int(time.time()) * 1000
+                        )
                     start_time = saved_checkpoint
                     if start_time is None:
                         start_time = self._config.get("alt_initial_ingest_time", "yesterday")
                 else:
-                    start_time = param.get("start_time", self._config.get("alt_initial_ingest_time", "yesterday"))
+                    start_time = param.get(
+                        "start_time", self._config.get("alt_initial_ingest_time", "yesterday")
+                    )
 
                 self.save_progress(f"Initial time for fetching the offenses is : {start_time}")
 
@@ -707,7 +778,9 @@ class QradarConnector(BaseConnector):
                                 "Checking for negative integer values failed "
                                 "for 'Alternative initial ingestion time' asset configuration parameter"
                             )
-                            self.save_progress(f"The 'initial time' for fetching the offenses is derived from string: {start_time}")
+                            self.save_progress(
+                                f"The 'initial time' for fetching the offenses is derived from string: {start_time}"
+                            )
                             start_time = self._epochtime(self._parsedtime(start_time)) * 1000
                 else:
                     start_time = int(start_time)
@@ -739,7 +812,9 @@ class QradarConnector(BaseConnector):
                                 action_result.set_status(
                                     phantom.APP_ERROR,
                                     QRADAR_ERROR_INVALID_TIME.format(
-                                        num_type="non-zero positive", field_name="end_time", field_location="parameter"
+                                        num_type="non-zero positive",
+                                        field_name="end_time",
+                                        field_location="parameter",
                                     ),
                                 ),
                                 None,
@@ -756,7 +831,9 @@ class QradarConnector(BaseConnector):
                                     action_result.set_status(
                                         phantom.APP_ERROR,
                                         QRADAR_ERROR_INVALID_TIME.format(
-                                            num_type="non-zero positive", field_name="end_time", field_location="parameter"
+                                            num_type="non-zero positive",
+                                            field_name="end_time",
+                                            field_location="parameter",
                                         ),
                                     ),
                                     None,
@@ -765,8 +842,12 @@ class QradarConnector(BaseConnector):
                                     None,
                                 )
                         except Exception:
-                            self.debug_print("Checking for negative integer values failed for 'end_time' parameter")
-                            self.save_progress(f"The 'end time' for fetching the offenses is derived from string: {end_time}")
+                            self.debug_print(
+                                "Checking for negative integer values failed for 'end_time' parameter"
+                            )
+                            self.save_progress(
+                                f"The 'end time' for fetching the offenses is derived from string: {end_time}"
+                            )
                             end_time = self._epochtime(self._parsedtime(end_time)) * 1000
                 else:
                     end_time = int(end_time)
@@ -776,7 +857,9 @@ class QradarConnector(BaseConnector):
                             action_result.set_status(
                                 phantom.APP_ERROR,
                                 QRADAR_ERROR_INVALID_TIME.format(
-                                    num_type="non-zero positive", field_name="end_time", field_location="parameter"
+                                    num_type="non-zero positive",
+                                    field_name="end_time",
+                                    field_location="parameter",
                                 ),
                             ),
                             None,
@@ -802,7 +885,13 @@ class QradarConnector(BaseConnector):
                 )
 
             if end_time < start_time:
-                return action_result.set_status(phantom.APP_ERROR, QRADAR_ERROR_INVALID_TIME_RANGE), None, None, None, None
+                return (
+                    action_result.set_status(phantom.APP_ERROR, QRADAR_ERROR_INVALID_TIME_RANGE),
+                    None,
+                    None,
+                    None,
+                    None,
+                )
 
             # Backdate the offense ingestion start time by offense_ingest_start_time configuration parameter
             # for alternative ingestion algorithm
@@ -810,13 +899,17 @@ class QradarConnector(BaseConnector):
             if self._is_on_poll and self._offense_ingest_start_time > 0:
                 self.save_progress(f"Original start_time is: {start_time}")
                 start_time = start_time - self._offense_ingest_start_time * 60 * 1000
-                self.save_progress(f"Back-dating the offense start time by {self._offense_ingest_start_time} minutes")
+                self.save_progress(
+                    f"Back-dating the offense start time by {self._offense_ingest_start_time} minutes"
+                )
                 self.save_progress(f"The modified start_time is: {start_time}")
 
             # the time_field configuration parameter determines which time fields are used in the filter,
             # if missing or unknown value, default to start_time
             if self._time_field == "last_updated_time":
-                reqfilter = f"(last_updated_time >= {start_time} and last_updated_time <= {end_time})"
+                reqfilter = (
+                    f"(last_updated_time >= {start_time} and last_updated_time <= {end_time})"
+                )
             elif self._time_field == "either":
                 reqfilter = f"((start_time >= {start_time} and start_time <= {end_time}) or (last_updated_time >= {start_time} and last_updated_time <= {end_time}))"
             else:
@@ -835,7 +928,9 @@ class QradarConnector(BaseConnector):
         if self._ingest_only_open:
             reqfilter += " and status=OPEN"
 
-        self.save_progress(f"For alternate ingestion workflow of fetching offenses, using filter: {reqfilter}")
+        self.save_progress(
+            f"For alternate ingestion workflow of fetching offenses, using filter: {reqfilter}"
+        )
         return phantom.APP_SUCCESS, start_time, end_time, reqfilter, offense_ids_list
 
     def _alt_list_offenses(self, param, action_result=None):
@@ -846,7 +941,9 @@ class QradarConnector(BaseConnector):
         offenses = list()
 
         # create the filter to apply to query
-        ret_val, start_time, _, reqfilter, _offenses_ids_list = self._createfilter(param, action_result)
+        ret_val, start_time, _, reqfilter, _offenses_ids_list = self._createfilter(
+            param, action_result
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -868,7 +965,9 @@ class QradarConnector(BaseConnector):
             ingestion_order = "latest first"
 
         if self._is_on_poll and not self._is_manual_poll and ingestion_order == "latest first":
-            self.save_progress("Scheduled polling uses oldest-first offense ingestion to preserve capped results")
+            self.save_progress(
+                "Scheduled polling uses oldest-first offense ingestion to preserve capped results"
+            )
             ingestion_order = "oldest first"
 
         # Define the sorting field on the basis of the 'ingestion_order'
@@ -892,13 +991,18 @@ class QradarConnector(BaseConnector):
             # Validate 'count' action parameter
             ret_val, count = self._validate_integer(
                 action_result,
-                param.get(phantom.APP_JSON_CONTAINER_COUNT, param.get(QRADAR_JSON_COUNT, QRADAR_DEFAULT_OFFENSE_COUNT)),
+                param.get(
+                    phantom.APP_JSON_CONTAINER_COUNT,
+                    param.get(QRADAR_JSON_COUNT, QRADAR_DEFAULT_OFFENSE_COUNT),
+                ),
                 QRADAR_COUNT_KEY,
             )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
 
-        self.save_progress("Retrieving maximum {} offenses".format(count if count or count == 0 else "all"))
+        self.save_progress(
+            "Retrieving maximum {} offenses".format(count if count or count == 0 else "all")
+        )
 
         start_index = 0
         runs = 0
@@ -938,7 +1042,9 @@ class QradarConnector(BaseConnector):
                 break
 
             if not count and len(offenses) >= QRADAR_QUERY_MAX_TOTAL_OFFENSES:
-                self.save_progress(f"Reached the maximum of {QRADAR_QUERY_MAX_TOTAL_OFFENSES} offenses; stopping pagination")
+                self.save_progress(
+                    f"Reached the maximum of {QRADAR_QUERY_MAX_TOTAL_OFFENSES} offenses; stopping pagination"
+                )
                 break
 
         self.save_progress(f"Total offenses discovered: {len(offenses)}")
@@ -950,8 +1056,14 @@ class QradarConnector(BaseConnector):
 
             # Save the last ingest time for the offense
             if self._is_on_poll and not self._is_manual_poll:
-                checkpoint_candidates = offenses if ingestion_order == "latest first" else reversed(offenses)
-                checkpoint_fields = ("start_time", "last_updated_time") if self._time_field == "either" else (self._time_field,)
+                checkpoint_candidates = (
+                    offenses if ingestion_order == "latest first" else reversed(offenses)
+                )
+                checkpoint_fields = (
+                    ("start_time", "last_updated_time")
+                    if self._time_field == "either"
+                    else (self._time_field,)
+                )
                 for offense in checkpoint_candidates:
                     try:
                         timestamps = [int(offense[field]) for field in checkpoint_fields]
@@ -989,7 +1101,9 @@ class QradarConnector(BaseConnector):
 
     def _retrieve_offenses(self, action_result, reqheaders, reqparams):
         # make rest call
-        response = self._call_api("siem/offenses", "get", action_result, params=reqparams, headers=reqheaders)
+        response = self._call_api(
+            "siem/offenses", "get", action_result, params=reqparams, headers=reqheaders
+        )
 
         # error with the call_api function, most likely network error
         if phantom.is_fail(action_result.get_status()):
@@ -1011,7 +1125,9 @@ class QradarConnector(BaseConnector):
                 status_message = self._get_json_error_message(response, action_result)
             else:
                 status_message = f"{QRADAR_ERROR_LIST_OFFENSES_API_FAILED}. HTTP status_code: {response.status_code}, reason: {response.reason}"
-            self.save_progress(f"Rest call error: {status_message}\nResponse code: {response.status_code}")
+            self.save_progress(
+                f"Rest call error: {status_message}\nResponse code: {response.status_code}"
+            )
             return action_result.set_status(phantom.APP_ERROR, status_message)
 
         # decode and save offenses
@@ -1081,7 +1197,9 @@ class QradarConnector(BaseConnector):
         :return: status, message
         """
 
-        self.save_progress(f"Started artifacts creation for the collected events and offenses for offense id - {offense_id}")
+        self.save_progress(
+            f"Started artifacts creation for the collected events and offenses for offense id - {offense_id}"
+        )
         for i in range(0, len(self._artifacts_list), QRADAR_DEFAULT_ARTIFACT_CHUNK_SIZE):
             j = i + QRADAR_DEFAULT_ARTIFACT_CHUNK_SIZE
             if j > len(self._artifacts_list):
@@ -1091,7 +1209,9 @@ class QradarConnector(BaseConnector):
 
             ret_val, create_artifact_msg, _ = self.save_artifacts(self._artifacts_list[i:j])
             if phantom.is_fail(ret_val):
-                self.save_progress(f"Error occurred while artifact creation for the offense ID: {offense_id}. Error: {create_artifact_msg}")
+                self.save_progress(
+                    f"Error occurred while artifact creation for the offense ID: {offense_id}. Error: {create_artifact_msg}"
+                )
                 self.send_progress(f"Ingesting {i + 1}-{j} artifacts, Status: Failed")
                 self.save_progress(" ")
                 continue
@@ -1149,24 +1269,31 @@ class QradarConnector(BaseConnector):
                 self._cef_event_map.update(json.loads(config.get("cef_event_map")))
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
-                action_result.set_status(phantom.APP_ERROR, f"Optional CEF event map is not valid JSON: {error_message}")
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Optional CEF event map is not valid JSON: {error_message}"
+                )
                 return action_result.get_status()
 
         if config.get("event_fields_for_query", None) is not None:
             bad_chars = set("&^%")
             if any((c in bad_chars) for c in config.get("event_fields_for_query")):
                 action_result.set_status(
-                    phantom.APP_ERROR, "Please do not use invalid characters in event field names in event_fields_for_query"
+                    phantom.APP_ERROR,
+                    "Please do not use invalid characters in event field names in event_fields_for_query",
                 )
                 return action_result.get_status()
             if "'" in config.get("event_fields_for_query"):
                 action_result.set_status(
-                    phantom.APP_ERROR, "Please use double quotes instead of single quotes around event field names in event_fields_for_query"
+                    phantom.APP_ERROR,
+                    "Please use double quotes instead of single quotes around event field names in event_fields_for_query",
                 )
                 return action_result.get_status()
 
             # Add the additional fields provided by the user in the '' config param to the cef_event_map to ingest them
-            event_fields = [event_field.strip() for event_field in config.get("event_fields_for_query").split(",")]
+            event_fields = [
+                event_field.strip()
+                for event_field in config.get("event_fields_for_query").split(",")
+            ]
             event_fields = list(filter(None, event_fields))
             event_fields = [field.strip('"') for field in event_fields]
 
@@ -1211,7 +1338,9 @@ class QradarConnector(BaseConnector):
 
         def track_failed_offense(failed_offense, floor):
             try:
-                timestamp = min(int(failed_offense["start_time"]), int(failed_offense["last_updated_time"]))
+                timestamp = min(
+                    int(failed_offense["start_time"]), int(failed_offense["last_updated_time"])
+                )
             except Exception:
                 return floor
             return timestamp if floor is None else min(floor, timestamp)
@@ -1224,10 +1353,16 @@ class QradarConnector(BaseConnector):
             self.debug_print("Offense ID:{}".format(offense["id"]), offense)
             self.save_progress("Offense ID:{}".format(offense["id"]))
 
-            get_ph_severity = lambda x: phantom.SEVERITY_LOW if x <= 3 else (phantom.SEVERITY_MEDIUM if x <= 7 else phantom.SEVERITY_HIGH)
+            get_ph_severity = lambda x: (
+                phantom.SEVERITY_LOW
+                if x <= 3
+                else (phantom.SEVERITY_MEDIUM if x <= 7 else phantom.SEVERITY_HIGH)
+            )
 
             # Replace the 'null' string to None if any
-            offense = dict([(x[0], None if x[1] == "null" else x[1]) for x in list(offense.items())])
+            offense = dict(
+                [(x[0], None if x[1] == "null" else x[1]) for x in list(offense.items())]
+            )
 
             offense = self._sanitize_ingested_value(offense)
 
@@ -1240,13 +1375,19 @@ class QradarConnector(BaseConnector):
             # Validate 'tenant_id' action parameter
             tenant_id = param.get("tenant_id", None)
             if tenant_id:
-                ret_val, tenant_id = self._validate_integer(action_result, tenant_id, QRADAR_TENANT_ID_KEY, True)
+                ret_val, tenant_id = self._validate_integer(
+                    action_result, tenant_id, QRADAR_TENANT_ID_KEY, True
+                )
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
                 container["tenant_id"] = tenant_id
 
             offense_description = offense["description"]
-            container["name"] = "{} - {}".format(offense["id"], offense_description) if add_offense_id_to_name else offense_description
+            container["name"] = (
+                "{} - {}".format(offense["id"], offense_description)
+                if add_offense_id_to_name
+                else offense_description
+            )
             container["data"] = offense
             # Two hard coded lines for testing multi-tenancy adds
             # container['asset_id'] = 44
@@ -1258,9 +1399,13 @@ class QradarConnector(BaseConnector):
 
             self.save_progress(f"Saving Container # {i}")
             ret_val, message, container_id = self.save_container(container)
-            self.debug_print(f"Save container returns, ret_val: {ret_val}, message: {message}, id: {container_id}")
+            self.debug_print(
+                f"Save container returns, ret_val: {ret_val}, message: {message}, id: {container_id}"
+            )
 
-            self.save_progress(f"Save container returns, ret_val: {ret_val}, message: {message}, id: {container_id}")
+            self.save_progress(
+                f"Save container returns, ret_val: {ret_val}, message: {message}, id: {container_id}"
+            )
 
             # if there seems an error in saving container, continue from the next offense
             if phantom.is_fail(ret_val):
@@ -1284,17 +1429,25 @@ class QradarConnector(BaseConnector):
                 # get status of the duplicate container
                 this_container = self.get_container_info(container_id)
                 statusOfContainer = this_container[1]["status"]  # pylint: disable=E0001,E1126
-                self.debug_print(f"Add_to_resolved: {add_to_resolved}, status: {statusOfContainer}, container_id: {container_id}")
-                if not add_to_resolved and (statusOfContainer == "resolved" or statusOfContainer == "closed"):
+                self.debug_print(
+                    f"Add_to_resolved: {add_to_resolved}, status: {statusOfContainer}, container_id: {container_id}"
+                )
+                if not add_to_resolved and (
+                    statusOfContainer == "resolved" or statusOfContainer == "closed"
+                ):
                     self.debug_print("Skipping artifact ingest to closed container")
                     continue
 
             if self._container_only:
                 self._create_offense_artifacts(offense, container_id, offense["id"])
 
-                artifacts_creation_status, artifacts_creation_msg = self._ingest_collected_artifacts(offense["id"])
+                artifacts_creation_status, artifacts_creation_msg = (
+                    self._ingest_collected_artifacts(offense["id"])
+                )
                 if phantom.is_fail(artifacts_creation_status):
-                    self.debug_print("Logging the artifact creation failure for the current offense and continuing with the next offense")
+                    self.debug_print(
+                        "Logging the artifact creation failure for the current offense and continuing with the next offense"
+                    )
                     self.debug_print(
                         f"Error while creating artifacts for the Offense ID: {offense_id} and Container ID {container_id}. Error: {artifacts_creation_msg}"
                     )
@@ -1307,7 +1460,9 @@ class QradarConnector(BaseConnector):
             if self._max_events_per_offense:
                 container_data = self.get_container_info(container_id)[1]
                 container_artifact_count = container_data.get("artifact_count")
-                self.save_progress(f"container id({container_id})'s artifact count : {container_artifact_count}")
+                self.save_progress(
+                    f"container id({container_id})'s artifact count : {container_artifact_count}"
+                )
 
                 if container_artifact_count >= self._max_events_per_offense:
                     self.save_progress(
@@ -1319,9 +1474,13 @@ class QradarConnector(BaseConnector):
                 if self._max_events_per_offense == 1:
                     self._create_offense_artifacts(offense, container_id, offense["id"])
 
-                    artifacts_creation_status, artifacts_creation_msg = self._ingest_collected_artifacts(offense["id"])
+                    artifacts_creation_status, artifacts_creation_msg = (
+                        self._ingest_collected_artifacts(offense["id"])
+                    )
                     if phantom.is_fail(artifacts_creation_status):
-                        self.debug_print("Logging the artifact creation failure for the current offense and continuing with the next offense")
+                        self.debug_print(
+                            "Logging the artifact creation failure for the current offense and continuing with the next offense"
+                        )
                         self.debug_print(
                             f"Error while creating artifacts for the Offense ID: {offense_id} and Container ID {container_id}. Error: {artifacts_creation_msg}"
                         )
@@ -1330,7 +1489,10 @@ class QradarConnector(BaseConnector):
                 if self._max_events_per_offense <= self._artifact_max:
                     param["artifact_count"] = self._max_events_per_offense - 1
                 else:
-                    param["artifact_count"] = min(int(self._max_events_per_offense) - container_artifact_count, self._artifact_max)
+                    param["artifact_count"] = min(
+                        int(self._max_events_per_offense) - container_artifact_count,
+                        self._artifact_max,
+                    )
 
             # set the event params same as that of the input poll params
             # since the time range should be the same
@@ -1349,10 +1511,13 @@ class QradarConnector(BaseConnector):
             )
             self.save_progress(
                 "The modified initial epoch is: {} for fetching the events for the offense ID: {}".format(
-                    int(offense["start_time"]) - self._events_ingest_start_time * 60 * 1000, offense_id
+                    int(offense["start_time"]) - self._events_ingest_start_time * 60 * 1000,
+                    offense_id,
                 )
             )
-            event_param["start_time"] = int(offense["start_time"]) - self._events_ingest_start_time * 60 * 1000
+            event_param["start_time"] = (
+                int(offense["start_time"]) - self._events_ingest_start_time * 60 * 1000
+            )
             event_param[phantom.APP_JSON_END_TIME] = curr_msecs
 
             # Keep (updating) | (setting to new values) the global values for the
@@ -1362,38 +1527,58 @@ class QradarConnector(BaseConnector):
             self._total_events_count = 0
 
             # Validate 'count' action parameter
-            ret_val, count = self._validate_integer(action_result, param.get(phantom.APP_JSON_ARTIFACT_COUNT), QRADAR_COUNT_KEY)
+            ret_val, count = self._validate_integer(
+                action_result, param.get(phantom.APP_JSON_ARTIFACT_COUNT), QRADAR_COUNT_KEY
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
 
             if count:
                 event_param["total_events_count"] = count
             else:
-                event_param["total_events_count"] = offense.get("event_count", QRADAR_DEFAULT_EVENT_COUNT)
+                event_param["total_events_count"] = offense.get(
+                    "event_count", QRADAR_DEFAULT_EVENT_COUNT
+                )
 
             # Create a action result specifically for the event
             event_action_result = ActionResult(event_param)
             if phantom.is_fail(self._get_events(event_param, event_action_result)):
-                self.debug_print(f"Failed to get events for the offense ID: {offense_id}. Error message: {event_action_result.get_message()}")
-                self.save_progress(f"Failed to get events for the offense ID: {offense_id}. Error message: {event_action_result.get_message()}")
-                action_result.append_to_message(QRADAR_ERROR_GET_EVENTS_FAILED.format(offense_id=offense_id))
+                self.debug_print(
+                    f"Failed to get events for the offense ID: {offense_id}. Error message: {event_action_result.get_message()}"
+                )
+                self.save_progress(
+                    f"Failed to get events for the offense ID: {offense_id}. Error message: {event_action_result.get_message()}"
+                )
+                action_result.append_to_message(
+                    QRADAR_ERROR_GET_EVENTS_FAILED.format(offense_id=offense_id)
+                )
                 failed_ingest_floor = track_failed_offense(offense, failed_ingest_floor)
                 continue
 
-            artifacts_creation_status, artifacts_creation_msg = self._ingest_collected_artifacts(offense_id)
+            artifacts_creation_status, artifacts_creation_msg = self._ingest_collected_artifacts(
+                offense_id
+            )
             if phantom.is_fail(artifacts_creation_status):
-                self.debug_print("Logging the artifact creation failure for the current offense and continuing with the next offense")
-                self.debug_print(f"Error while creating artifacts for the Container ID {container_id}. Error: {artifacts_creation_msg}")
+                self.debug_print(
+                    "Logging the artifact creation failure for the current offense and continuing with the next offense"
+                )
+                self.debug_print(
+                    f"Error while creating artifacts for the Container ID {container_id}. Error: {artifacts_creation_msg}"
+                )
                 failed_ingest_floor = track_failed_offense(offense, failed_ingest_floor)
 
         # if we are polling, save the last ingested time
         if self._is_on_poll and not self._is_manual_poll:
             if failed_ingest_floor is not None:
                 try:
-                    self._new_last_ingest_time = min(int(self._new_last_ingest_time), failed_ingest_floor)
+                    self._new_last_ingest_time = min(
+                        int(self._new_last_ingest_time), failed_ingest_floor
+                    )
                 except Exception:
                     self._new_last_ingest_time = failed_ingest_floor
-                self.save_progress(f"Holding last_saved_ingest_time at {self._new_last_ingest_time} after an ingestion failure")
+                self.save_progress(
+                    f"Holding last_saved_ingest_time at {self._new_last_ingest_time} after an ingestion failure"
+                )
             poll_end = param.get(phantom.APP_JSON_END_TIME, int(time.time()) * 1000)
             checkpoint = self._normalize_ingest_checkpoint(self._new_last_ingest_time, poll_end)
             if checkpoint is not None:
@@ -1401,7 +1586,8 @@ class QradarConnector(BaseConnector):
                 try:
                     self.save_progress(
                         "Setting last_saved_ingest_time to: {} {}".format(
-                            self._state["last_saved_ingest_time"], self._utcctime(self._state["last_saved_ingest_time"])
+                            self._state["last_saved_ingest_time"],
+                            self._utcctime(self._state["last_saved_ingest_time"]),
                         )
                     )
                 except Exception as e:
@@ -1430,7 +1616,9 @@ class QradarConnector(BaseConnector):
                         return action_result.get_status()
             else:
                 # Validate 'offense_id' action parameter
-                ret_val, _ = self._validate_integer(action_result, offense_ids_str, QRADAR_OFFENSE_ID_KEY)
+                ret_val, _ = self._validate_integer(
+                    action_result, offense_ids_str, QRADAR_OFFENSE_ID_KEY
+                )
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
         except Exception as e:
@@ -1439,11 +1627,16 @@ class QradarConnector(BaseConnector):
 
         # 1. Validation of the input parameters
         count = None
-        if self.get_action_identifier() == "list_offenses" or (self._is_on_poll and self._is_manual_poll):
+        if self.get_action_identifier() == "list_offenses" or (
+            self._is_on_poll and self._is_manual_poll
+        ):
             # Validate 'count' action parameter
             ret_val, count = self._validate_integer(
                 action_result,
-                param.get(phantom.APP_JSON_CONTAINER_COUNT, param.get(QRADAR_JSON_COUNT, QRADAR_DEFAULT_OFFENSE_COUNT)),
+                param.get(
+                    phantom.APP_JSON_CONTAINER_COUNT,
+                    param.get(QRADAR_JSON_COUNT, QRADAR_DEFAULT_OFFENSE_COUNT),
+                ),
                 QRADAR_COUNT_KEY,
             )
             if phantom.is_fail(ret_val):
@@ -1456,13 +1649,17 @@ class QradarConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, QRADAR_START_TIME)
 
         try:
-            if (param.get("end_time") and not str(param.get("end_time")).isdigit()) or param.get("end_time") == 0:
+            if (param.get("end_time") and not str(param.get("end_time")).isdigit()) or param.get(
+                "end_time"
+            ) == 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, "Please provide valid non-zero epoch value (milliseconds) in the 'end_time' parameter"
+                    phantom.APP_ERROR,
+                    "Please provide valid non-zero epoch value (milliseconds) in the 'end_time' parameter",
                 )
         except Exception:
             return action_result.set_status(
-                phantom.APP_ERROR, "Please provide valid non-zero epoch value (milliseconds) in the 'end_time' parameter"
+                phantom.APP_ERROR,
+                "Please provide valid non-zero epoch value (milliseconds) in the 'end_time' parameter",
             )
 
         # This is alternate offense ingestion | fetching workflow
@@ -1494,9 +1691,16 @@ class QradarConnector(BaseConnector):
         # and scheduled polling first run to change the start_time_msecs as
         # already set in the earlier steps
 
-        num_days = param.get(QRADAR_JSON_DEF_NUM_DAYS, self.get_app_config().get(QRADAR_JSON_DEF_NUM_DAYS, QRADAR_NUMBER_OF_DAYS_BEFORE_ENDTIME))
+        num_days = param.get(
+            QRADAR_JSON_DEF_NUM_DAYS,
+            self.get_app_config().get(
+                QRADAR_JSON_DEF_NUM_DAYS, QRADAR_NUMBER_OF_DAYS_BEFORE_ENDTIME
+            ),
+        )
         # Validate 'interval_days' action parameter
-        ret_val, num_days = self._validate_integer(action_result, num_days, QRADAR_INTERVAL_DAYS_KEY)
+        ret_val, num_days = self._validate_integer(
+            action_result, num_days, QRADAR_INTERVAL_DAYS_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -1504,17 +1708,25 @@ class QradarConnector(BaseConnector):
         # b. start_time_msecs will again get changed if it is scheduled | interval
         # polling and the first run in it
         try:
-            start_time_msecs = int(param.get(phantom.APP_JSON_START_TIME, end_time_msecs - (QRADAR_MILLISECONDS_IN_A_DAY * num_days)))
+            start_time_msecs = int(
+                param.get(
+                    phantom.APP_JSON_START_TIME,
+                    end_time_msecs - (QRADAR_MILLISECONDS_IN_A_DAY * num_days),
+                )
+            )
             if self._is_on_poll and not self._is_manual_poll:
                 saved_checkpoint = self._state.get("last_saved_ingest_time")
                 if saved_checkpoint is not None:
-                    normalized_checkpoint = self._normalize_ingest_checkpoint(saved_checkpoint, end_time_msecs)
+                    normalized_checkpoint = self._normalize_ingest_checkpoint(
+                        saved_checkpoint, end_time_msecs
+                    )
                     if normalized_checkpoint is not None:
                         start_time_msecs = normalized_checkpoint
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return action_result.set_status(
-                phantom.APP_ERROR, f"Error occurred while formation of 'start_time_msecs' for fetching the offenses. Error: {error_message}"
+                phantom.APP_ERROR,
+                f"Error occurred while formation of 'start_time_msecs' for fetching the offenses. Error: {error_message}",
             )
 
         if end_time_msecs < start_time_msecs:
@@ -1535,7 +1747,9 @@ class QradarConnector(BaseConnector):
         else:
             self.save_progress(
                 "Getting offenses data from {} to {}".format(
-                    self._get_tz_str_from_epoch("start_time_msecs", start_time_msecs, action_result),
+                    self._get_tz_str_from_epoch(
+                        "start_time_msecs", start_time_msecs, action_result
+                    ),
                     self._get_tz_str_from_epoch("end_time_msecs", end_time_msecs, action_result),
                 )
             )
@@ -1546,7 +1760,9 @@ class QradarConnector(BaseConnector):
         if self._is_on_poll and self._offense_ingest_start_time > 0:
             self.save_progress(f"Original start time is: {start_time_msecs}")
             start_time_msecs = start_time_msecs - self._offense_ingest_start_time * 60 * 1000
-            self.save_progress(f"Back-dating the offense start time by {self._offense_ingest_start_time} minutes")
+            self.save_progress(
+                f"Back-dating the offense start time by {self._offense_ingest_start_time} minutes"
+            )
             self.save_progress(f"The modified start_time is: {start_time_msecs}")
 
         # 5. Create the param dictionary for the range
@@ -1555,7 +1771,9 @@ class QradarConnector(BaseConnector):
         )
 
         # get the list of offenses that we are supposed to query for
-        offense_ids = str(param.get(phantom.APP_JSON_CONTAINER_ID, param.get(QRADAR_JSON_OFFENSE_ID, None)))
+        offense_ids = str(
+            param.get(phantom.APP_JSON_CONTAINER_ID, param.get(QRADAR_JSON_OFFENSE_ID, None))
+        )
 
         if offense_ids != "None":
             offense_ids = [x.strip() for x in offense_ids.split(",")]
@@ -1574,7 +1792,9 @@ class QradarConnector(BaseConnector):
                 # start_time and the end_time, we will be fetching those offenses
                 filter_string = " ({})".format(" or ".join(offense_id_list))
             else:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide valid offense ID|s")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Please provide valid offense ID|s"
+                )
 
         params["filter"] = filter_string
         params["sort"] = "+last_updated_time"
@@ -1606,12 +1826,20 @@ class QradarConnector(BaseConnector):
             if ingest_only_open:
                 offenses_status_msg = "Fetching all open offenses as the asset configuration parameter for ingest only open is selected. "
                 params["filter"] = filter_string + " and status=OPEN"
-                self.save_progress("Updated filter due to 'Ingest only open offenses' being True is:  {}".format(params["filter"]))
+                self.save_progress(
+                    "Updated filter due to 'Ingest only open offenses' being True is:  {}".format(
+                        params["filter"]
+                    )
+                )
 
-            response = self._call_api("siem/offenses", "get", action_result, params=params, headers=headers)
+            response = self._call_api(
+                "siem/offenses", "get", action_result, params=params, headers=headers
+            )
 
             if phantom.is_fail(action_result.get_status()):
-                self.debug_print("The 'call_api' for fetching offenses failed: ", action_result.get_status())
+                self.debug_print(
+                    "The 'call_api' for fetching offenses failed: ", action_result.get_status()
+                )
                 return action_result.get_status()
 
             self.debug_print("Response Code", response.status_code)
@@ -1624,18 +1852,20 @@ class QradarConnector(BaseConnector):
                 if "json" in response.headers.get("Content-Type", ""):
                     status_message = self._get_json_error_message(response, action_result)
                 else:
-                    status_message = (
-                        f"{QRADAR_ERROR_LIST_OFFENSES_API_FAILED}. HTTP status_code: {response.status_code}, reason: {response.reason}"
-                    )
+                    status_message = f"{QRADAR_ERROR_LIST_OFFENSES_API_FAILED}. HTTP status_code: {response.status_code}, reason: {response.reason}"
                 return action_result.set_status(phantom.APP_ERROR, status_message)
 
             try:
                 offenses += response.json()
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
-                self.debug_print("Unable to parse response of 'call_api' for fetching offenses as a valid JSON", error_message)
+                self.debug_print(
+                    "Unable to parse response of 'call_api' for fetching offenses as a valid JSON",
+                    error_message,
+                )
                 return action_result.set_status(
-                    phantom.APP_ERROR, "Unable to parse response of 'call_api' for fetching offenses as a valid JSON"
+                    phantom.APP_ERROR,
+                    "Unable to parse response of 'call_api' for fetching offenses as a valid JSON",
                 )
 
             total_offenses = len(offenses)
@@ -1645,7 +1875,9 @@ class QradarConnector(BaseConnector):
                 break
 
             if not count and total_offenses >= QRADAR_QUERY_MAX_TOTAL_OFFENSES:
-                self.save_progress(f"Reached the maximum of {QRADAR_QUERY_MAX_TOTAL_OFFENSES} offenses; stopping pagination")
+                self.save_progress(
+                    f"Reached the maximum of {QRADAR_QUERY_MAX_TOTAL_OFFENSES} offenses; stopping pagination"
+                )
                 break
 
         offenses = self._normalize_offense_records(offenses, action_result)
@@ -1683,7 +1915,9 @@ class QradarConnector(BaseConnector):
             if valid_times:
                 self._new_last_ingest_time = max(valid_times)
 
-        action_result.set_status(phantom.APP_SUCCESS, f"{offenses_status_msg}Total Offenses: {len(offenses)}")
+        action_result.set_status(
+            phantom.APP_SUCCESS, f"{offenses_status_msg}Total Offenses: {len(offenses)}"
+        )
         return action_result.get_status()
 
     def _handle_list_closing_reasons(self, param):
@@ -1699,26 +1933,34 @@ class QradarConnector(BaseConnector):
         if len(params) == 0:
             params = None
 
-        closing_reasons_response = self._call_api("siem/offense_closing_reasons", "get", action_result, params=params, headers=None)
+        closing_reasons_response = self._call_api(
+            "siem/offense_closing_reasons", "get", action_result, params=params, headers=None
+        )
 
         if phantom.is_fail(action_result.get_status()):
             self.debug_print("call_api failed: ", action_result.get_status())
             return action_result.get_status()
 
         if not closing_reasons_response:
-            return action_result.set_status(phantom.APP_ERROR, QRADAR_ERROR_LIST_OFFENSE_CLOSING_REASONS)
+            return action_result.set_status(
+                phantom.APP_ERROR, QRADAR_ERROR_LIST_OFFENSE_CLOSING_REASONS
+            )
 
         if closing_reasons_response.status_code != 200:
             if "html" in closing_reasons_response.headers.get("Content-Type", ""):
                 return self._process_html_response(closing_reasons_response, action_result)
             # Error condition
             if "json" in closing_reasons_response.headers.get("Content-Type", ""):
-                status_message = self._get_json_error_message(closing_reasons_response, action_result)
+                status_message = self._get_json_error_message(
+                    closing_reasons_response, action_result
+                )
             else:
                 status_message = "{}. HTTP status_code: {}, reason: {}".format(
                     QRADAR_ERROR_LIST_OFFENSE_CLOSING_REASONS,
                     closing_reasons_response.status_code,
-                    closing_reasons_response.text if closing_reasons_response.text else "Unknown error occurred.",
+                    closing_reasons_response.text
+                    if closing_reasons_response.text
+                    else "Unknown error occurred.",
                 )
             return action_result.set_status(phantom.APP_ERROR, status_message)
 
@@ -1744,7 +1986,9 @@ class QradarConnector(BaseConnector):
         ret_val, _ = self._validate_integer(action_result, rule_id, QRADAR_RULE_ID_KEY)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
-        get_rule_info_response = self._call_api(f"analytics/rules/{rule_id}", "get", action_result, params=None, headers=None)
+        get_rule_info_response = self._call_api(
+            f"analytics/rules/{rule_id}", "get", action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(action_result.get_status()):
             self.debug_print("Call API for 'get_rule_info' failed: ", action_result.get_status())
@@ -1764,7 +2008,9 @@ class QradarConnector(BaseConnector):
                 status_message = "{}. HTTP status_code: {}, reason: {}".format(
                     QRADAR_ERROR_GET_RULE_INFO,
                     get_rule_info_response.status_code,
-                    rule_info_response_text if rule_info_response_text else "Unknown error occurred.",
+                    rule_info_response_text
+                    if rule_info_response_text
+                    else "Unknown error occurred.",
                 )
 
             return action_result.set_status(phantom.APP_ERROR, status_message)
@@ -1809,7 +2055,9 @@ class QradarConnector(BaseConnector):
             headers["Range"] = f"items={start_index}-{end_index}"
             start_index += QRADAR_QUERY_HIGH_RANGE
 
-            list_rules_response = self._call_api("analytics/rules", "get", action_result, params=None, headers=headers)
+            list_rules_response = self._call_api(
+                "analytics/rules", "get", action_result, params=None, headers=headers
+            )
 
             if phantom.is_fail(action_result.get_status()):
                 self.debug_print("call_api for list rules failed: ", action_result.get_status())
@@ -1823,13 +2071,17 @@ class QradarConnector(BaseConnector):
                     return self._process_html_response(list_rules_response, action_result)
 
                 if "json" in list_rules_response.headers.get("Content-Type", ""):
-                    status_message = self._get_json_error_message(list_rules_response, action_result)
+                    status_message = self._get_json_error_message(
+                        list_rules_response, action_result
+                    )
                 else:
                     list_rules_response_text = list_rules_response.text
                     status_message = "{}. HTTP status_code: {}, reason: {}".format(
                         QRADAR_ERROR_LIST_RULES,
                         list_rules_response.status_code,
-                        list_rules_response_text if list_rules_response_text else "Unknown error occurred.",
+                        list_rules_response_text
+                        if list_rules_response_text
+                        else "Unknown error occurred.",
                     )
 
                 return action_result.set_status(phantom.APP_ERROR, status_message)
@@ -1849,7 +2101,9 @@ class QradarConnector(BaseConnector):
                 break
 
             if not count and total_rules >= QRADAR_QUERY_MAX_TOTAL_RULES:
-                self.save_progress(f"Reached the maximum of {QRADAR_QUERY_MAX_TOTAL_RULES} rules; stopping pagination")
+                self.save_progress(
+                    f"Reached the maximum of {QRADAR_QUERY_MAX_TOTAL_RULES} rules; stopping pagination"
+                )
                 break
 
         for rule in rules:
@@ -1860,9 +2114,15 @@ class QradarConnector(BaseConnector):
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
-    def _handle_ariel_query(self, ariel_query, action_result, obj_result_key=None, offense_id=None, count=None):
+    def _handle_ariel_query(
+        self, ariel_query, action_result, obj_result_key=None, offense_id=None, count=None
+    ):
         if obj_result_key:
-            self.save_progress("Executing ariel query to get {0} {1}", obj_result_key, "" if (not offense_id) else f"for offense: {offense_id}")
+            self.save_progress(
+                "Executing ariel query to get {0} {1}",
+                obj_result_key,
+                "" if (not offense_id) else f"for offense: {offense_id}",
+            )
         else:
             self.save_progress("Executing ariel query")
 
@@ -1870,7 +2130,9 @@ class QradarConnector(BaseConnector):
         params = dict()
         params["query_expression"] = ariel_query
 
-        response = self._call_api(QRADAR_ARIEL_SEARCH_ENDPOINT, "post", action_result, params=params)
+        response = self._call_api(
+            QRADAR_ARIEL_SEARCH_ENDPOINT, "post", action_result, params=params
+        )
 
         if response and response.text:
             response_text = response.text
@@ -1914,7 +2176,9 @@ class QradarConnector(BaseConnector):
         search_id = response_json.get("search_id")
 
         if not search_id:
-            return action_result.get_status(phantom.APP_ERROR, "Response does not contain the 'search_id' key")
+            return action_result.get_status(
+                phantom.APP_ERROR, "Response does not contain the 'search_id' key"
+            )
 
         # Init the response json
         response_json["status"] = "EXECUTE"
@@ -1924,17 +2188,26 @@ class QradarConnector(BaseConnector):
 
         while not got_error and response_json.get("status") != "COMPLETED":
             if "progress" not in response_json:
-                return action_result.set_status(phantom.APP_ERROR, "Response JSON does not contain 'progress' key")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Response JSON does not contain 'progress' key"
+                )
 
             if prev_percent != response_json["progress"]:
                 # send progress about the query
-                self.send_progress(QRADAR_PROG_QUERY_STATUS.format(percent=response_json["progress"]))
+                self.send_progress(
+                    QRADAR_PROG_QUERY_STATUS.format(percent=response_json["progress"])
+                )
                 prev_percent = response_json["progress"]
 
             time.sleep(6)
 
             # check the progress again
-            response = self._call_api(f"{QRADAR_ARIEL_SEARCH_ENDPOINT}/{search_id}", "get", action_result, send_progress=False)
+            response = self._call_api(
+                f"{QRADAR_ARIEL_SEARCH_ENDPOINT}/{search_id}",
+                "get",
+                action_result,
+                send_progress=False,
+            )
 
             if phantom.is_fail(action_result.get_status()):
                 self.debug_print("call_api failed: ", action_result.get_status())
@@ -1967,7 +2240,9 @@ class QradarConnector(BaseConnector):
                 return action_result.set_status(phantom.APP_ERROR, QRADAR_ERROR_INVALID_JSON)
 
             if "status" not in response_json:
-                return action_result.set_status(phantom.APP_ERROR, "Response JSON does not contain 'status' key")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Response JSON does not contain 'status' key"
+                )
 
             status_list = ["COMPLETED", "EXECUTE", "SORTING", "WAIT"]
 
@@ -1975,7 +2250,9 @@ class QradarConnector(BaseConnector):
             # neither the documentation
             if response_json.get("status") not in status_list:
                 # Error condition
-                action_result.set_status(phantom.APP_ERROR, QRADAR_ERROR_ARIEL_QUERY_STATUS_CHECK_FAILED)
+                action_result.set_status(
+                    phantom.APP_ERROR, QRADAR_ERROR_ARIEL_QUERY_STATUS_CHECK_FAILED
+                )
                 # Add the response that we got from the device, it contains additional info
                 action_result.append_to_message(json.dumps(response_json))
                 # set the error and break
@@ -1988,7 +2265,9 @@ class QradarConnector(BaseConnector):
         # If the action is run_query, then, do not use pagination
         # and simply fetch results else use pagination to fetch the results
         if self.get_action_identifier() == "run_query":
-            ret_val = self._fetch_search_results(action_result, offense_id, search_id, obj_result_key)
+            ret_val = self._fetch_search_results(
+                action_result, offense_id, search_id, obj_result_key
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -1999,7 +2278,9 @@ class QradarConnector(BaseConnector):
             to_stop_fetch = 0
             previous_events_count = 0
             if not count or count < 1:
-                self.debug_print(f"No positive result bound was provided; defaulting to {QRADAR_QUERY_HIGH_RANGE}")
+                self.debug_print(
+                    f"No positive result bound was provided; defaulting to {QRADAR_QUERY_HIGH_RANGE}"
+                )
                 count = QRADAR_QUERY_HIGH_RANGE
             while True:
                 self.save_progress(f"Current iteration: {i + 1}")
@@ -2008,7 +2289,9 @@ class QradarConnector(BaseConnector):
                 end_index = start_index + QRADAR_QUERY_HIGH_RANGE - 1
                 headers["Range"] = f"items={start_index}-{end_index}"
 
-                ret_val = self._fetch_search_results(action_result, offense_id, search_id, obj_result_key, headers)
+                ret_val = self._fetch_search_results(
+                    action_result, offense_id, search_id, obj_result_key, headers
+                )
 
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
@@ -2021,24 +2304,39 @@ class QradarConnector(BaseConnector):
                 to_stop_fetch = current_events_count % QRADAR_QUERY_HIGH_RANGE
 
                 if i > 0 and current_events_count == previous_events_count:
-                    self.save_progress("Stopping Ariel pagination because the result count did not advance")
+                    self.save_progress(
+                        "Stopping Ariel pagination because the result count did not advance"
+                    )
                     break
                 previous_events_count = current_events_count
 
-                if current_events_count == 0 or to_stop_fetch != 0 or (count and current_events_count >= count):
+                if (
+                    current_events_count == 0
+                    or to_stop_fetch != 0
+                    or (count and current_events_count >= count)
+                ):
                     break
 
                 i += 1
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
-    def _fetch_search_results(self, action_result, offense_id, search_id, obj_result_key, headers=None):
+    def _fetch_search_results(
+        self, action_result, offense_id, search_id, obj_result_key, headers=None
+    ):
         if (
-            (self._is_on_poll or self.get_action_identifier() == "offense_details") and self._container_id and self._offense_details
+            (self._is_on_poll or self.get_action_identifier() == "offense_details")
+            and self._container_id
+            and self._offense_details
         ) or self.get_action_identifier() == "get_flows":
             local_events_list = list()
 
-        response = self._call_api(f"{QRADAR_ARIEL_SEARCH_ENDPOINT}/{search_id}/results", "get", action_result, headers=headers)
+        response = self._call_api(
+            f"{QRADAR_ARIEL_SEARCH_ENDPOINT}/{search_id}/results",
+            "get",
+            action_result,
+            headers=headers,
+        )
 
         if phantom.is_fail(action_result.get_status()):
             self.debug_print("call_api failed: ", action_result.get_status())
@@ -2053,7 +2351,9 @@ class QradarConnector(BaseConnector):
             else:
                 response_text = response.text
                 status_message = "{}. HTTP status_code: {}, reason: {}".format(
-                    QRADAR_ERROR_ARIEL_QUERY_RESULTS_FAILED, response.status_code, response_text if response_text else "Unknown error occurred."
+                    QRADAR_ERROR_ARIEL_QUERY_RESULTS_FAILED,
+                    response.status_code,
+                    response_text if response_text else "Unknown error occurred.",
                 )
             return action_result.set_status(phantom.APP_ERROR, status_message)
 
@@ -2079,7 +2379,9 @@ class QradarConnector(BaseConnector):
             (response_body, subcount) = re.subn(r, "", response.text, flags=re.X)
 
             if subcount > 0:
-                self.save_progress("**** Warning: qradar bug: https://www-01.ibm.com/support/docview.wss?uid=swg1IV98260 *****")
+                self.save_progress(
+                    "**** Warning: qradar bug: https://www-01.ibm.com/support/docview.wss?uid=swg1IV98260 *****"
+                )
                 self.save_progress("Fixing ariel query response and continuing")
                 response_body += "]}"
 
@@ -2093,26 +2395,40 @@ class QradarConnector(BaseConnector):
         if obj_result_key:
             # Got the results
             if obj_result_key not in response_json:
-                return action_result.set_status(phantom.APP_ERROR, f"Response JSON does not contain '{obj_result_key}' key")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Response JSON does not contain '{obj_result_key}' key"
+                )
 
             objs = response_json[obj_result_key]
             # Add then to the action_result
-            self.send_progress(QRADAR_MESSAGE_GOT_N_OBJS, num_of_objs=len(objs), obj_type=obj_result_key)
+            self.send_progress(
+                QRADAR_MESSAGE_GOT_N_OBJS, num_of_objs=len(objs), obj_type=obj_result_key
+            )
 
             for obj in objs:
                 # Replace the 'null' string to None if any
                 obj = dict([(x[0], None if x[1] == "null" else x[1]) for x in list(obj.items())])
-                if self._is_on_poll or self.get_action_identifier() == "offense_details" or self.get_action_identifier() == "get_flows":
+                if (
+                    self._is_on_poll
+                    or self.get_action_identifier() == "offense_details"
+                    or self.get_action_identifier() == "get_flows"
+                ):
                     local_events_list.append(obj)
                 else:
                     action_result.add_data(obj)
 
-            self.save_progress(f"Ariel query retrieved {len(objs)} {obj_result_key} for offense {offense_id}")
+            self.save_progress(
+                f"Ariel query retrieved {len(objs)} {obj_result_key} for offense {offense_id}"
+            )
             if len(objs) > 0 and "starttime" in objs[0]:
                 try:
                     self.save_progress(
                         "Ariel query retrieved {} {} for offense {}; starttime of earliest ({}) latest ({})".format(
-                            len(objs), obj_result_key, offense_id, self._utcctime(objs[-1]["starttime"]), self._utcctime(objs[0]["starttime"])
+                            len(objs),
+                            obj_result_key,
+                            offense_id,
+                            self._utcctime(objs[-1]["starttime"]),
+                            self._utcctime(objs[0]["starttime"]),
                         )
                     )
                 except Exception as e:
@@ -2120,7 +2436,11 @@ class QradarConnector(BaseConnector):
                     self.debug_print(f"Error occurred: {error_message}")
 
         else:
-            if self._is_on_poll or self.get_action_identifier() == "offense_details" or self.get_action_identifier() == "get_flows":
+            if (
+                self._is_on_poll
+                or self.get_action_identifier() == "offense_details"
+                or self.get_action_identifier() == "get_flows"
+            ):
                 if isinstance(response_json, dict):
                     local_events_list.append(response_json)
                 else:
@@ -2136,7 +2456,11 @@ class QradarConnector(BaseConnector):
 
         # Generate the artifacts in chunk rather than accumulating all the events
         # in a single variable and then, create all artifacts for them at the end
-        if (self._is_on_poll or self.get_action_identifier() == "offense_details") and self._container_id and self._offense_details:
+        if (
+            (self._is_on_poll or self.get_action_identifier() == "offense_details")
+            and self._container_id
+            and self._offense_details
+        ):
             for event in local_events_list:
                 self._events_starttime_list.append({"starttime": event.get("starttime", 0)})
 
@@ -2159,15 +2483,23 @@ class QradarConnector(BaseConnector):
     def _validate_times(self, param, action_result):
         if phantom.APP_JSON_START_TIME in param:
             try:
-                datetime.utcfromtimestamp(param[phantom.APP_JSON_START_TIME] / 1000).replace(tzinfo=pytz.utc)
+                datetime.utcfromtimestamp(param[phantom.APP_JSON_START_TIME] / 1000).replace(
+                    tzinfo=pytz.utc
+                )
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, f"Invalid {phantom.APP_JSON_START_TIME}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Invalid {phantom.APP_JSON_START_TIME}"
+                )
 
         if phantom.APP_JSON_END_TIME in param:
             try:
-                datetime.utcfromtimestamp(param[phantom.APP_JSON_END_TIME] / 1000).replace(tzinfo=pytz.utc)
+                datetime.utcfromtimestamp(param[phantom.APP_JSON_END_TIME] / 1000).replace(
+                    tzinfo=pytz.utc
+                )
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, f"Invalid {phantom.APP_JSON_END_TIME}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Invalid {phantom.APP_JSON_END_TIME}"
+                )
 
         return phantom.APP_SUCCESS
 
@@ -2186,7 +2518,8 @@ class QradarConnector(BaseConnector):
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             action_result.set_status(
-                phantom.APP_ERROR, f"Error occurred while converting epoch value of '{name}' to datetime string. Error: {error_message}"
+                phantom.APP_ERROR,
+                f"Error occurred while converting epoch value of '{name}' to datetime string. Error: {error_message}",
             )
             return None
 
@@ -2211,26 +2544,34 @@ class QradarConnector(BaseConnector):
         try:
             if param.get("start_time") and not str(param.get("start_time")).isdigit():
                 return action_result.set_status(
-                    phantom.APP_ERROR, "Please provide valid epoch value (milliseconds) in the 'start_time' parameter"
+                    phantom.APP_ERROR,
+                    "Please provide valid epoch value (milliseconds) in the 'start_time' parameter",
                 )
         except Exception:
             return action_result.set_status(
-                phantom.APP_ERROR, "Please provide valid non-zero epoch value (milliseconds) in the 'start_time' parameter"
+                phantom.APP_ERROR,
+                "Please provide valid non-zero epoch value (milliseconds) in the 'start_time' parameter",
             )
 
         try:
-            if (param.get("end_time") and not str(param.get("end_time")).isdigit()) or param.get("end_time") == 0:
+            if (param.get("end_time") and not str(param.get("end_time")).isdigit()) or param.get(
+                "end_time"
+            ) == 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, "Please provide valid non-zero epoch value (milliseconds) in the 'end_time' parameter"
+                    phantom.APP_ERROR,
+                    "Please provide valid non-zero epoch value (milliseconds) in the 'end_time' parameter",
                 )
         except Exception:
             return action_result.set_status(
-                phantom.APP_ERROR, "Please provide valid non-zero epoch value (milliseconds) in the 'end_time' parameter"
+                phantom.APP_ERROR,
+                "Please provide valid non-zero epoch value (milliseconds) in the 'end_time' parameter",
             )
 
         # Validate 'offense_id' action parameter
         offense_id = param.get("offense_id")
-        ret_val, offense_id = self._validate_integer(action_result, offense_id, QRADAR_OFFENSE_ID_KEY)
+        ret_val, offense_id = self._validate_integer(
+            action_result, offense_id, QRADAR_OFFENSE_ID_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -2242,7 +2583,10 @@ class QradarConnector(BaseConnector):
         # 2. Create the ariel_query for fetching the events
         config = self.get_config()
         if config.get("event_fields_for_query", None) is not None:
-            event_fields = [event_field.strip() for event_field in config.get("event_fields_for_query").split(",")]
+            event_fields = [
+                event_field.strip()
+                for event_field in config.get("event_fields_for_query").split(",")
+            ]
             event_fields = list(filter(None, event_fields))
             event_fields_str = ",".join(event_fields)
             ariel_query = QRADAR_AQL_EVENT_SELECT + ", " + event_fields_str + QRADAR_AQL_EVENT_FROM
@@ -2275,9 +2619,16 @@ class QradarConnector(BaseConnector):
         # 3. Initialize num_days which is used to define | change
         # the start_time_msecs as set in the below steps
 
-        num_days = param.get(QRADAR_JSON_DEF_NUM_DAYS, self.get_app_config().get(QRADAR_JSON_DEF_NUM_DAYS, QRADAR_NUMBER_OF_DAYS_BEFORE_ENDTIME))
+        num_days = param.get(
+            QRADAR_JSON_DEF_NUM_DAYS,
+            self.get_app_config().get(
+                QRADAR_JSON_DEF_NUM_DAYS, QRADAR_NUMBER_OF_DAYS_BEFORE_ENDTIME
+            ),
+        )
         # Validate 'interval_days' action parameter
-        ret_val, num_days = self._validate_integer(action_result, num_days, QRADAR_INTERVAL_DAYS_KEY)
+        ret_val, num_days = self._validate_integer(
+            action_result, num_days, QRADAR_INTERVAL_DAYS_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -2295,14 +2646,24 @@ class QradarConnector(BaseConnector):
         # and rather start from the time till what we had already ingested and
         # had stopped ingestion from that point in the last run
         try:
-            start_time_msecs = int(param.get(phantom.APP_JSON_START_TIME, end_time_msecs - (QRADAR_MILLISECONDS_IN_A_DAY * num_days)))
+            start_time_msecs = int(
+                param.get(
+                    phantom.APP_JSON_START_TIME,
+                    end_time_msecs - (QRADAR_MILLISECONDS_IN_A_DAY * num_days),
+                )
+            )
             if self._is_on_poll and not self._is_manual_poll:
-                if self._state.get("last_ingested_events_data", {}).get(str(param.get("offense_id", ""))):
-                    start_time_msecs = int(self._state["last_ingested_events_data"].get(str(param.get("offense_id"))))
+                if self._state.get("last_ingested_events_data", {}).get(
+                    str(param.get("offense_id", ""))
+                ):
+                    start_time_msecs = int(
+                        self._state["last_ingested_events_data"].get(str(param.get("offense_id")))
+                    )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return action_result.set_status(
-                phantom.APP_ERROR, f"Error occurred while formation of 'start_time_msecs' for fetching the events. Error: {error_message}"
+                phantom.APP_ERROR,
+                f"Error occurred while formation of 'start_time_msecs' for fetching the events. Error: {error_message}",
             )
 
         if end_time_msecs < start_time_msecs:
@@ -2312,8 +2673,12 @@ class QradarConnector(BaseConnector):
         # if it exceeds the current time, consider current time as end time
 
         if self._is_on_poll and self._event_ingest_end_time > 0:
-            self.save_progress(f"Original end_time_msecs is: {end_time_msecs} and start_time_msecs is : {start_time_msecs}")
-            self.save_progress(f"After-dating the event end time by {self._event_ingest_end_time} minutes")
+            self.save_progress(
+                f"Original end_time_msecs is: {end_time_msecs} and start_time_msecs is : {start_time_msecs}"
+            )
+            self.save_progress(
+                f"After-dating the event end time by {self._event_ingest_end_time} minutes"
+            )
             end_time_msecs = start_time_msecs + self._event_ingest_end_time * 60 * 1000
             if end_time_msecs > curr_epoch_msecs:
                 self.debug_print(
@@ -2340,7 +2705,9 @@ class QradarConnector(BaseConnector):
         order_direction = "asc" if self._is_on_poll and not self._is_manual_poll else "desc"
 
         if param.get("total_events_count"):
-            where_clause += " order by STARTTIME {} limit {}".format(order_direction, int(param.get("total_events_count")))
+            where_clause += " order by STARTTIME {} limit {}".format(
+                order_direction, int(param.get("total_events_count"))
+            )
         else:
             where_clause += f" order by STARTTIME {order_direction} limit {count}"
 
@@ -2353,8 +2720,12 @@ class QradarConnector(BaseConnector):
         ):
             return action_result.get_status()
 
-        where_clause += " START '{}'".format(self._get_tz_str_from_epoch("start_time_msecs", start_time_msecs, action_result))
-        where_clause += " STOP '{}'".format(self._get_tz_str_from_epoch("end_time_msecs", end_time_msecs, action_result))
+        where_clause += " START '{}'".format(
+            self._get_tz_str_from_epoch("start_time_msecs", start_time_msecs, action_result)
+        )
+        where_clause += " STOP '{}'".format(
+            self._get_tz_str_from_epoch("end_time_msecs", end_time_msecs, action_result)
+        )
 
         # Use the alternate ariel query
         if self._use_alt_ariel_query:
@@ -2383,7 +2754,9 @@ class QradarConnector(BaseConnector):
                     order_direction, int(param.get("total_events_count")), event_days
                 )
             else:
-                where_clause += f"ORDER BY starttime {order_direction} LIMIT {count} LAST {event_days} DAYS"
+                where_clause += (
+                    f"ORDER BY starttime {order_direction} LIMIT {count} LAST {event_days} DAYS"
+                )
 
         if self._use_alt_ariel_query and where_clause.startswith("ORDER BY"):
             ariel_query = f"{ariel_query} {where_clause}"
@@ -2393,23 +2766,33 @@ class QradarConnector(BaseConnector):
         # Sent the final count which is inserted in the ariel_query to the _handle_ariel_query method
         final_count = QRADAR_QUERY_HIGH_RANGE
         try:
-            extracted_limit_list = re.findall(QRADAR_LIMIT_REGEX_MATCH_PATTERN, ariel_query, re.IGNORECASE)
+            extracted_limit_list = re.findall(
+                QRADAR_LIMIT_REGEX_MATCH_PATTERN, ariel_query, re.IGNORECASE
+            )
 
             if extracted_limit_list:
                 final_count = int(extracted_limit_list[-1])
         except Exception:
-            self.debug_print(f"Error occurred while extracting the LIMIT value from the ariel query string: {ariel_query}")
+            self.debug_print(
+                f"Error occurred while extracting the LIMIT value from the ariel query string: {ariel_query}"
+            )
             self.debug_print(
                 f"Fetching {QRADAR_QUERY_HIGH_RANGE} events by default due to failure in fetching the value of the LIMIT value from the query string"
             )
 
-        self.save_progress(f"Sending the value {final_count} as count to finally fetch the elements using the ariel query")
-        self.debug_print(f"Sending the value {final_count} as count to finally fetch the elements using the ariel query")
+        self.save_progress(
+            f"Sending the value {final_count} as count to finally fetch the elements using the ariel query"
+        )
+        self.debug_print(
+            f"Sending the value {final_count} as count to finally fetch the elements using the ariel query"
+        )
 
         self.debug_print(f"Ariel query for fetching events: {ariel_query}")
         self.save_progress(f"Ariel query for fetching events: {ariel_query}")
 
-        ret_val = self._handle_ariel_query(ariel_query, action_result, "events", offense_id, count=final_count)
+        ret_val = self._handle_ariel_query(
+            ariel_query, action_result, "events", offense_id, count=final_count
+        )
 
         if phantom.is_fail(ret_val):
             self.debug_print(
@@ -2432,7 +2815,9 @@ class QradarConnector(BaseConnector):
                 self._state.update({"last_ingested_events_data": offense_dict})
             else:
                 last_ingested_events_data_dict = self._state.get("last_ingested_events_data")
-                last_ingested_events_data_dict[str(param.get("offense_id"))] = events_list[-1]["starttime"]
+                last_ingested_events_data_dict[str(param.get("offense_id"))] = events_list[-1][
+                    "starttime"
+                ]
                 self._state["last_ingested_events_data"] = last_ingested_events_data_dict
         # Set the summary
         action_result.update_summary({QRADAR_JSON_TOTAL_EVENTS: action_result.get_data_size()})
@@ -2448,20 +2833,30 @@ class QradarConnector(BaseConnector):
         # Sent the final count which is inserted in the ariel_query to the _handle_ariel_query method
         final_count = None
         try:
-            extracted_limit_list = re.findall(QRADAR_LIMIT_REGEX_MATCH_PATTERN, query, re.IGNORECASE)
+            extracted_limit_list = re.findall(
+                QRADAR_LIMIT_REGEX_MATCH_PATTERN, query, re.IGNORECASE
+            )
 
             if extracted_limit_list:
                 final_count = int(extracted_limit_list[-1])
         except Exception:
-            self.debug_print(f"Error occurred while extracting the LIMIT value from the ariel query string: {query}")
-            self.debug_print("Fetching all results by default due to failure in fetching the value of the LIMIT value from the query string")
+            self.debug_print(
+                f"Error occurred while extracting the LIMIT value from the ariel query string: {query}"
+            )
+            self.debug_print(
+                "Fetching all results by default due to failure in fetching the value of the LIMIT value from the query string"
+            )
 
-        self.debug_print(f"Sending the value {final_count} as count to finally fetch the elements using the ariel query")
+        self.debug_print(
+            f"Sending the value {final_count} as count to finally fetch the elements using the ariel query"
+        )
 
         ret_val = self._handle_ariel_query(query, action_result, count=final_count)
 
         if phantom.is_fail(ret_val):
-            self.debug_print(f"Execution of the ariel query: {query}. Error message: {action_result.get_message()}")
+            self.debug_print(
+                f"Execution of the ariel query: {query}. Error message: {action_result.get_message()}"
+            )
             return action_result.get_status()
 
         data = action_result.get_data()
@@ -2481,7 +2876,9 @@ class QradarConnector(BaseConnector):
 
             for i, curr_obj in enumerate(items[curr_item]):
                 # Replace the 'null' string to None if any
-                curr_obj = dict([(x[0], None if x[1] == "null" else x[1]) for x in list(curr_obj.items())])
+                curr_obj = dict(
+                    [(x[0], None if x[1] == "null" else x[1]) for x in list(curr_obj.items())]
+                )
                 items[curr_item][i] = curr_obj
 
         return action_result.set_status(phantom.APP_SUCCESS, QRADAR_SUCC_RUN_QUERY)
@@ -2492,7 +2889,9 @@ class QradarConnector(BaseConnector):
 
         offense_id = param.get("offense_id")
         # Validate 'offense_id' action parameter
-        ret_val, offense_id = self._validate_integer(action_result, offense_id, QRADAR_OFFENSE_ID_KEY)
+        ret_val, offense_id = self._validate_integer(
+            action_result, offense_id, QRADAR_OFFENSE_ID_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -2507,21 +2906,27 @@ class QradarConnector(BaseConnector):
         try:
             if param.get("start_time") and not str(param.get("start_time")).isdigit():
                 return action_result.set_status(
-                    phantom.APP_ERROR, "Please provide valid epoch value (milliseconds) in the 'start_time' parameter"
+                    phantom.APP_ERROR,
+                    "Please provide valid epoch value (milliseconds) in the 'start_time' parameter",
                 )
         except Exception:
             return action_result.set_status(
-                phantom.APP_ERROR, "Please provide valid non-zero epoch value (milliseconds) in the 'start_time' parameter"
+                phantom.APP_ERROR,
+                "Please provide valid non-zero epoch value (milliseconds) in the 'start_time' parameter",
             )
 
         try:
-            if (param.get("end_time") and not str(param.get("end_time")).isdigit()) or param.get("end_time") == 0:
+            if (param.get("end_time") and not str(param.get("end_time")).isdigit()) or param.get(
+                "end_time"
+            ) == 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, "Please provide valid non-zero epoch value (milliseconds) in the 'end_time' parameter"
+                    phantom.APP_ERROR,
+                    "Please provide valid non-zero epoch value (milliseconds) in the 'end_time' parameter",
                 )
         except Exception:
             return action_result.set_status(
-                phantom.APP_ERROR, "Please provide valid non-zero epoch value (milliseconds) in the 'end_time' parameter"
+                phantom.APP_ERROR,
+                "Please provide valid non-zero epoch value (milliseconds) in the 'end_time' parameter",
             )
 
         ret_val = self._validate_times(param, action_result)
@@ -2564,8 +2969,15 @@ class QradarConnector(BaseConnector):
         # the start_time_msecs as set in the below steps
 
         # Validate 'interval_days' action parameter
-        num_days = param.get(QRADAR_JSON_DEF_NUM_DAYS, self.get_app_config().get(QRADAR_JSON_DEF_NUM_DAYS, QRADAR_NUMBER_OF_DAYS_BEFORE_ENDTIME))
-        ret_val, num_days = self._validate_integer(action_result, num_days, QRADAR_INTERVAL_DAYS_KEY)
+        num_days = param.get(
+            QRADAR_JSON_DEF_NUM_DAYS,
+            self.get_app_config().get(
+                QRADAR_JSON_DEF_NUM_DAYS, QRADAR_NUMBER_OF_DAYS_BEFORE_ENDTIME
+            ),
+        )
+        ret_val, num_days = self._validate_integer(
+            action_result, num_days, QRADAR_INTERVAL_DAYS_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -2579,11 +2991,17 @@ class QradarConnector(BaseConnector):
         start_time_msecs = 0
 
         try:
-            start_time_msecs = int(param.get(phantom.APP_JSON_START_TIME, end_time_msecs - (QRADAR_MILLISECONDS_IN_A_DAY * num_days)))
+            start_time_msecs = int(
+                param.get(
+                    phantom.APP_JSON_START_TIME,
+                    end_time_msecs - (QRADAR_MILLISECONDS_IN_A_DAY * num_days),
+                )
+            )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return action_result.set_status(
-                phantom.APP_ERROR, f"Error occurred while formation of 'start_time_msecs' for fetching the flows. Error: {error_message}"
+                phantom.APP_ERROR,
+                f"Error occurred while formation of 'start_time_msecs' for fetching the flows. Error: {error_message}",
             )
 
         if end_time_msecs < start_time_msecs:
@@ -2607,8 +3025,12 @@ class QradarConnector(BaseConnector):
         ):
             return action_result.get_status()
 
-        where_clause += " START '{}'".format(self._get_tz_str_from_epoch("start_time_msecs", start_time_msecs, action_result))
-        where_clause += " STOP '{}'".format(self._get_tz_str_from_epoch("end_time_msecs", end_time_msecs, action_result))
+        where_clause += " START '{}'".format(
+            self._get_tz_str_from_epoch("start_time_msecs", start_time_msecs, action_result)
+        )
+        where_clause += " STOP '{}'".format(
+            self._get_tz_str_from_epoch("end_time_msecs", end_time_msecs, action_result)
+        )
 
         ariel_query = QRADAR_AQL_FLOW_SELECT + QRADAR_AQL_FLOW_FROM
 
@@ -2617,25 +3039,37 @@ class QradarConnector(BaseConnector):
         # Sent the final count which is inserted in the ariel_query to the _handle_ariel_query method
         final_count = None
         try:
-            extracted_limit_list = re.findall(QRADAR_LIMIT_REGEX_MATCH_PATTERN, ariel_query, re.IGNORECASE)
+            extracted_limit_list = re.findall(
+                QRADAR_LIMIT_REGEX_MATCH_PATTERN, ariel_query, re.IGNORECASE
+            )
 
             if extracted_limit_list:
                 final_count = int(extracted_limit_list[-1])
         except Exception:
-            self.debug_print(f"Error occurred while extracting the LIMIT value from the ariel query string: {ariel_query}")
-            self.debug_print("Fetching entire data due to failure in fetching the value of the LIMIT value from the query string")
+            self.debug_print(
+                f"Error occurred while extracting the LIMIT value from the ariel query string: {ariel_query}"
+            )
+            self.debug_print(
+                "Fetching entire data due to failure in fetching the value of the LIMIT value from the query string"
+            )
 
-        self.debug_print(f"Sending the value {final_count} as count to finally fetch the elements using the ariel query")
+        self.debug_print(
+            f"Sending the value {final_count} as count to finally fetch the elements using the ariel query"
+        )
 
         # Initiating the all items and all items count to zero for every chunk of data
         # for fetching same values for every small chunk of data
         self._total_events_count = 0
         self._all_flows_data = []
 
-        ret_val = self._handle_ariel_query(ariel_query, action_result, "flows", offense_id, count=final_count)
+        ret_val = self._handle_ariel_query(
+            ariel_query, action_result, "flows", offense_id, count=final_count
+        )
 
         if phantom.is_fail(ret_val):
-            self.debug_print(f"Fetching flows failed with the ariel query: {ariel_query}. Error message: {action_result.get_message()}")
+            self.debug_print(
+                f"Fetching flows failed with the ariel query: {ariel_query}. Error message: {action_result.get_message()}"
+            )
             return action_result.get_status()
 
         if not self._all_flows_data:
@@ -2675,7 +3109,9 @@ class QradarConnector(BaseConnector):
         if not response:
             # REST Call Failed
             response_text = response.text
-            reason = json.loads(response_text if response_text else '{"message": "Unknown error occurred."}')
+            reason = json.loads(
+                response_text if response_text else '{"message": "Unknown error occurred."}'
+            )
             if reason.get("message"):
                 err_reason = reason.get("message")
             else:
@@ -2709,10 +3145,14 @@ class QradarConnector(BaseConnector):
 
         if response.status_code not in [200, 399]:
             response_text = response.text
-            reason = json.loads(response_text if response_text else '{"message": "Unknown error occurred."}')
+            reason = json.loads(
+                response_text if response_text else '{"message": "Unknown error occurred."}'
+            )
             return action_result.set_status(phantom.APP_ERROR, reason.get("message"))
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully assigned user to offense")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully assigned user to offense"
+        )
 
     def _handle_offense_details(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -2812,7 +3252,12 @@ class QradarConnector(BaseConnector):
         params["value"] = reference_set_value
 
         encoded_reference_set_name = quote(reference_set_name, safe="")
-        response = self._call_api(f"reference_data/sets/{encoded_reference_set_name}", "post", action_result, params=params)
+        response = self._call_api(
+            f"reference_data/sets/{encoded_reference_set_name}",
+            "post",
+            action_result,
+            params=params,
+        )
 
         if phantom.is_fail(action_result.get_status()):
             self.debug_print("call_api failed: ", action_result.get_status())
@@ -2876,7 +3321,9 @@ class QradarConnector(BaseConnector):
             return action_result.get_status()
 
         # Validate 'closing_reason_id' action parameter
-        ret_val, _ = self._validate_integer(action_result, closing_reason_id, QRADAR_CLOSING_REASON_ID_KEY)
+        ret_val, _ = self._validate_integer(
+            action_result, closing_reason_id, QRADAR_CLOSING_REASON_ID_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -2887,7 +3334,9 @@ class QradarConnector(BaseConnector):
 
         params["status"] = "CLOSED"
 
-        response = self._call_api(f"siem/offenses/{offense_id}", "post", action_result, params=params)
+        response = self._call_api(
+            f"siem/offenses/{offense_id}", "post", action_result, params=params
+        )
 
         if phantom.is_fail(action_result.get_status()):
             self.debug_print("call_api failed: ", action_result.get_status())
@@ -2949,11 +3398,21 @@ class QradarConnector(BaseConnector):
         datestring = param.get("datetime")
         offense_id = param.get("offense_id")
 
-        if not operation == "set last saved offense ingest time" and not operation == "set last saved events ingest time" and datestring:
-            return action_result.set_status(phantom.APP_ERROR, "Datestring is required only while setting the last saved ingestion time data")
+        if (
+            not operation == "set last saved offense ingest time"
+            and not operation == "set last saved events ingest time"
+            and datestring
+        ):
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Datestring is required only while setting the last saved ingestion time data",
+            )
 
         # Validation of the datestring in all 4 supported formats
-        if (operation == "set last saved offense ingest time" or operation == "set last saved events ingest time") and datestring:
+        if (
+            operation == "set last saved offense ingest time"
+            or operation == "set last saved events ingest time"
+        ) and datestring:
             for fmt in ["%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%dT%H:%M:%S.%f", "%Y-%m-%d", "%H:%M:%S.%f"]:
                 try:
                     datetime.strptime(datestring, fmt)
@@ -2970,7 +3429,8 @@ class QradarConnector(BaseConnector):
 
         if not operation == "set last saved events ingest time" and offense_id:
             return action_result.set_status(
-                phantom.APP_ERROR, "Offense ID is required only for the operation 'set last saved events ingest time'"
+                phantom.APP_ERROR,
+                "Offense ID is required only for the operation 'set last saved events ingest time'",
             )
 
         if operation == "delete last saved ingestion time data":
@@ -2981,7 +3441,8 @@ class QradarConnector(BaseConnector):
         elif operation == "set last saved offense ingest time":
             if not datestring:
                 return action_result.set_status(
-                    phantom.APP_ERROR, "The 'datetime' field must be provided for the operation 'set last saved offense ingest time'"
+                    phantom.APP_ERROR,
+                    "The 'datetime' field must be provided for the operation 'set last saved offense ingest time'",
                 )
             try:
                 self._state["last_saved_ingest_time"] = self._tzparsedtime(datestring) * 1000
@@ -3007,18 +3468,26 @@ class QradarConnector(BaseConnector):
                 return action_result.set_status(phantom.APP_ERROR, "Invalid datetime parameter")
         else:
             if not operation == "get last saved ingestion time data":
-                return action_result.set_status(phantom.APP_ERROR, "Please select a valid operation in the 'operation' action parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Please select a valid operation in the 'operation' action parameter",
+                )
         last_saved_offense_ingest_time = self._state.get("last_saved_ingest_time")
         last_ingested_events_ingest_time_as_epoch = self._state.get("last_ingested_events_data", {})
         last_ingested_events_ingest_time_as_datetime = {}
 
         for key, value in list(last_ingested_events_ingest_time_as_epoch.items()):
-            last_ingested_events_ingest_time_as_datetime[str(key)] = self._utcctime(value) if value or value == 0 else None
+            last_ingested_events_ingest_time_as_datetime[str(key)] = (
+                self._utcctime(value) if value or value == 0 else None
+            )
 
         last_ingested_events_ingest_time_as_datetime_str = None
         if last_ingested_events_ingest_time_as_datetime:
             last_ingested_events_ingest_time_as_datetime_str = ", ".join(
-                ["=".join([f"Offense ID_{key}", val]) for key, val in list(last_ingested_events_ingest_time_as_datetime.items())]
+                [
+                    "=".join([f"Offense ID_{key}", val])
+                    for key, val in list(last_ingested_events_ingest_time_as_datetime.items())
+                ]
             )
 
         try:
@@ -3043,7 +3512,9 @@ class QradarConnector(BaseConnector):
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             self.debug_print(f"Provided time is invalid. Error: {error_message}")
-            return action_result.set_status(phantom.APP_ERROR, f"Provided time is invalid. Error: {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Provided time is invalid. Error: {error_message}"
+            )
 
         self.save_state(self._state)
         return action_result.set_status(phantom.APP_SUCCESS)
@@ -3115,7 +3586,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -3147,7 +3620,13 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r2 = requests.post(
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=DEFAULT_REQUEST_TIMEOUT,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platfrom. Error: " + str(e))

@@ -47,21 +47,15 @@ QRADAR_JSON_QUERY = "query"
 
 TENANT_NOT_FOUND_4_8 = "Tenant {tid} was not found or is not enabled"
 TENANT_NOT_FOUND_4_5 = 'Tenant "{tid}" was not found or is not enabled'
-QRADAR_ERROR_LIST_OFFENSE_CLOSING_REASONS = "Error occurred while fetching the offense closing reasons details"
+QRADAR_ERROR_LIST_OFFENSE_CLOSING_REASONS = (
+    "Error occurred while fetching the offense closing reasons details"
+)
 QRADAR_ERROR_DATETIME_PARSE = "Error occurred while parsing start_time and end_time."
-QRADAR_ERROR_DATETIME_PARSE += (
-    " Please check the 'start_time' and 'end_time' action parametersor the 'Alternative initial ingestion time' asset configuration parameter."
-)
+QRADAR_ERROR_DATETIME_PARSE += " Please check the 'start_time' and 'end_time' action parametersor the 'Alternative initial ingestion time' asset configuration parameter."
 QRADAR_ERROR_INVALID_JSON = "Unable to parse response as a valid JSON"
-QRADAR_ERROR_INVALID_CREDENTIAL_CONFIG = (
-    "Invalid or incomplete credential configuration. Either an auth_key or both username & password should be specified."
-)
-QRADAR_ERROR_INCOMPLETE_CREDENTIAL_CONFIG = (
-    "Missing value for username or password configuration parameters. Please provide both the username and password values or none of them."
-)
-QRADAR_ERROR_INVALID_TIME = (
-    "Please provide a valid python parsable Datetime (dateutil module) string or {num_type} integer epoch (milliseconds) value"
-)
+QRADAR_ERROR_INVALID_CREDENTIAL_CONFIG = "Invalid or incomplete credential configuration. Either an auth_key or both username & password should be specified."
+QRADAR_ERROR_INCOMPLETE_CREDENTIAL_CONFIG = "Missing value for username or password configuration parameters. Please provide both the username and password values or none of them."
+QRADAR_ERROR_INVALID_TIME = "Please provide a valid python parsable Datetime (dateutil module) string or {num_type} integer epoch (milliseconds) value"
 QRADAR_ERROR_INVALID_TIME += " or 'yesterday' in '{field_name}' {field_location}"
 QRADAR_ERROR_REST_API_CALL_FAILED = "Rest API call failed"
 QRADAR_ERROR_REST_API_CALL_FAILED_RESPONSE_NONE = "Rest API call failed, HTTP response was 'None'"
@@ -71,7 +65,9 @@ QRADAR_ERROR_ARIEL_QUERY_FAILED = "Rest API ariel query failed"
 QRADAR_ERROR_ARIEL_QUERY_RESULTS_FAILED = "Failed to get results of the ariel query"
 QRADAR_ERROR_ARIEL_QUERY_STATUS_CHECK_FAILED = "Failed to get the status of the ariel query"
 QRADAR_ERROR_LIST_OFFENSES_API_FAILED = "Rest API call to list offenses failed"
-QRADAR_ERROR_INVALID_TIME_RANGE = "Invalid time range specified, where the end time is less than start time"
+QRADAR_ERROR_INVALID_TIME_RANGE = (
+    "Invalid time range specified, where the end time is less than start time"
+)
 QRADAR_ERROR_GET_FLOWS_COLUMNS_API_FAILED = "Failed to get columns for flows from the device"
 QRADAR_ERROR_GET_EVENTS_FAILED = "Failed to get events for offense id {offense_id}"
 QRADAR_SUCC_CONNECTIVITY_TEST = "Test Connectivity Passed"
@@ -92,7 +88,9 @@ QRADAR_PROG_QUERY_STATUS = "Query {percent}% complete"
 QRADAR_PROG_GOT_X_OFFENSES = "Got {total_offenses} offenses for the given time range"
 QRADAR_PROG_GOT_X_RULES = "Got {total_rules} rules"
 QRADAR_USING_BASE_URL = "Using base url {base_url}"
-QRADAR_MESSAGE_CHECK_CREDENTIALS = "Neither the auth key or the username/password worked. Please check you credentials"
+QRADAR_MESSAGE_CHECK_CREDENTIALS = (
+    "Neither the auth key or the username/password worked. Please check you credentials"
+)
 QRADAR_MESSAGE_GOT_N_OBJS = "Got {num_of_objs} {obj_type}"
 
 # This is what a event query looks like
@@ -125,14 +123,18 @@ QRADAR_CEF_VALUE_MAP_INT_PATTERN = r"numeric\((\d+(\.\d+)?)\)"
 QRADAR_QUERY_HIGH_RANGE = 1000
 QRADAR_QUERY_MAX_TOTAL_RULES = 100000
 QRADAR_QUERY_MAX_TOTAL_OFFENSES = 100000
-QRADAR_BASIC_AUTH_ERROR_MESSAGE = "Please provide correct username and password in the asset configuration parameters"
-QRADAR_AUTH_TOKEN_ERROR_MESSAGE = "Please provide correct authorization token in the asset configuration parameters"
-QRADAR_ERROR_INVALID_PARAM = "Please provide non-zero positive integer in {param}"
-QRADAR_ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters."
-QRADAR_ERROR_CODE_UNAVAILABLE = "Error code unavailable"
-QRADAR_UNICODE_DAMMIT_TYPE_ERROR_MESSAGE = (
-    "Error occurred while connecting to the QRadar server. Please check the asset configuration and|or the action parameters."
+QRADAR_BASIC_AUTH_ERROR_MESSAGE = (
+    "Please provide correct username and password in the asset configuration parameters"
 )
+QRADAR_AUTH_TOKEN_ERROR_MESSAGE = (
+    "Please provide correct authorization token in the asset configuration parameters"
+)
+QRADAR_ERROR_INVALID_PARAM = "Please provide non-zero positive integer in {param}"
+QRADAR_ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters."
+)
+QRADAR_ERROR_CODE_UNAVAILABLE = "Error code unavailable"
+QRADAR_UNICODE_DAMMIT_TYPE_ERROR_MESSAGE = "Error occurred while connecting to the QRadar server. Please check the asset configuration and|or the action parameters."
 QRADAR_EXCEPTION_ERROR_MESSAGE = "{msg}. Error Code: {error_code}. Error Message: {error_msg}"
 
 # Integer Validation Keys
@@ -145,8 +147,12 @@ QRADAR_RULE_ID_KEY = "'rule_id' action parameter"
 QRADAR_INTERVAL_DAYS_KEY = "'interval_days' parameter in the action and 'app_config' settings"
 QRADAR_CLOSING_REASON_ID_KEY = "'closing_reason_id' action parameter"
 QRADAR_VALIDATE_INTEGER = "Please provide a valid integer value in the {param}"
-QRADAR_VALIDATE_INTEGER_NEGETIVE_ERROR = "Please provide a valid non-negative integer value in the {param}"
-QRADAR_START_TIME = "Please provide valid non-zero epoch value (milliseconds) in the 'start_time' parameter"
+QRADAR_VALIDATE_INTEGER_NEGETIVE_ERROR = (
+    "Please provide a valid non-negative integer value in the {param}"
+)
+QRADAR_START_TIME = (
+    "Please provide valid non-zero epoch value (milliseconds) in the 'start_time' parameter"
+)
 QRADAR_MAX_EVENTS_PER_OFFENSE = "'max_events_per_offense' configuration parameter"
 QRADAR_OFFENSE_INGEST_START_TIME = "'offense_ingest_start_time' configuration parameter"
 QRADAR_EVENT_INGEST_END_TIME = "'event_ingest_end_time' configuration parameter"
