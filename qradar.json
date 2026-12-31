@@ -15,9 +15,9 @@
     "product_vendor": "IBM",
     "product_name": "QRadar",
     "product_version_regex": ".*",
-    "min_phantom_version": "5.2.0",
+    "min_phantom_version": "7.0.0",
     "fips_compliant": true,
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "logo": "logo_ibmqradar.svg",
     "logo_dark": "logo_ibmqradar_dark.svg",
     "license": "Copyright (c) 2016-2026 Splunk Inc.",
@@ -4060,9 +4060,6 @@
                 "input_file": "wheels/py3/soupsieve-2.3.2.post1-py3-none-any.whl"
             }
         ]
-    },
-    "pip39_dependencies": {
-        "wheel": []
     },
     "pip313_dependencies": {
         "wheel": []

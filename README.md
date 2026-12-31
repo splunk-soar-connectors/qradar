@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 3.0.2 <br>
 Product Vendor: IBM <br>
 Product Name: QRadar <br>
-Minimum Product Version: 5.2.0
+Minimum Product Version: 7.0.0
 
 This app supports generic, investigative, and ingestion actions on an IBM QRadar device
 
