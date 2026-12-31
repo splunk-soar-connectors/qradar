@@ -306,11 +306,10 @@ class QradarConnector(BaseConnector):
                 )
 
         # Set the status to error
-        if phantom.is_success(result.get_status()):
-            if r is None:
-                result.set_status(
-                    phantom.APP_ERROR, consts.QRADAR_ERROR_REST_API_CALL_FAILED_RESPONSE_NONE
-                )
+        if phantom.is_success(result.get_status()) and r is None:
+            result.set_status(
+                phantom.APP_ERROR, consts.QRADAR_ERROR_REST_API_CALL_FAILED_RESPONSE_NONE
+            )
 
         if hasattr(result, "add_debug_data"):
             # It's ok if r.text is None, dump that
@@ -2671,13 +2670,12 @@ class QradarConnector(BaseConnector):
                     end_time_msecs - (consts.QRADAR_MILLISECONDS_IN_A_DAY * num_days),
                 )
             )
-            if self._is_on_poll and not self._is_manual_poll:
-                if self._state.get("last_ingested_events_data", {}).get(
-                    str(param.get("offense_id", ""))
-                ):
-                    start_time_msecs = int(
-                        self._state["last_ingested_events_data"].get(str(param.get("offense_id")))
-                    )
+            if (self._is_on_poll and (not self._is_manual_poll)) and self._state.get(
+                "last_ingested_events_data", {}
+            ).get(str(param.get("offense_id", ""))):
+                start_time_msecs = int(
+                    self._state["last_ingested_events_data"].get(str(param.get("offense_id")))
+                )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return action_result.set_status(
