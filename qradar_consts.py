@@ -1,4 +1,4 @@
-# File: qradar_consts.py
+# This source file is qradar_consts.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -25,7 +25,6 @@ QRADAR_JSON_TIMEZONE = "timezone"
 QRADAR_JSON_CLOSING_REASON_ID = "closing_reason_id"
 QRADAR_JSON_REFSET_NAME = "reference_set_name"
 QRADAR_JSON_REFSET_VALUE = "reference_set_value"
-# QRADAR_JSON_INGESTDUPES = "ingestdupes"
 QRADAR_JSON_ARTIFACT_MAX_DEF = "artifact_max"
 QRADAR_JSON_ADD_TO_RESOLVED = "add_to_resolved"
 QRADER_JSON_NOTE_TEXT = "note_text"

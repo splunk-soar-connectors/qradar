@@ -1,4 +1,4 @@
-# File: qradar_connector.py
+# This source file is qradar_connector.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -478,12 +478,7 @@ class QradarConnector(BaseConnector):
         return checkpoint
 
     def _get_str_from_epoch(self, epoch_milli):
-        # Previous line of code was as provided below which was wrong because
-        # it generated the datetime based on the local Phantom timezone,
-        # but was using the format of Z (which represents UTC) at the end
-        # of the datetime string which is incorrect.
-        # Hence, fixing it using an already existing method.
-        # datetime.fromtimestamp(long(epoch_milli) / 1000.0).strftime('%Y-%m-%dT%H:%M:%S.%fZ')
+        # Convert to UTC before formatting with the Z suffix. Local time with that suffix is misleading.
         return self._datetime(epoch_milli).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
     def _sanitize_ingested_value(self, value):
@@ -1398,10 +1393,6 @@ class QradarConnector(BaseConnector):
                 else offense_description
             )
             container["data"] = offense
-            # Two hard coded lines for testing multi-tenancy adds
-            # container['asset_id'] = 44
-            # container['ingest_app'] = "6cf34589-6947-409f-b776-e8fa62e01509"
-            # End of hard coded lines
             container["start_time"] = self._get_str_from_epoch(offense["start_time"])
             container["severity"] = get_ph_severity(offense["severity"])
             container["source_data_identifier"] = offense_id
@@ -2716,7 +2707,6 @@ class QradarConnector(BaseConnector):
             where_clause += " and"
 
         where_clause += f" starttime >= {start_time_msecs} and starttime <= {end_time_msecs}"
-        # where_clause += " starttime BETWEEN {0} and {1}".format(start_time_msecs, end_time_msecs)
 
         # 6. We are removing this because it was causing only 1000 events to be fetched and no more than that.
         # This led into data loss while ingesting a data set which had more than 1000 events in a single offense
@@ -3208,7 +3198,6 @@ class QradarConnector(BaseConnector):
                 self.debug_print("call_api failed: ", action_result.get_status())
                 return action_result.get_status()
 
-            # return action_result.set_status(phantom.APP_SUCCESS, "Offenses ingested successfully")
             return result
 
         response = self._call_api(f"siem/offenses/{offense_id}", "get", action_result)

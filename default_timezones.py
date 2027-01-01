@@ -1,4 +1,4 @@
-# File: default_timezones.py
+# This source file is default_timezones.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #

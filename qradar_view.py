@@ -1,4 +1,4 @@
-# File: qradar_view.py
+# This source file is qradar_view.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -53,7 +53,6 @@ def _process_item(item_name, ctx_result):
 
     for curr_item_data in item_data_list:
         contains_item = {}
-        # data_item_contains = {}
         for k, v in list(curr_item_data.items()):
             contains = _get_contains(v)
             contains_item.update({k: contains})
@@ -90,7 +89,6 @@ def get_ctx_result(result):
     for curr_item in item_keys:
         _process_item(curr_item, ctx_result)
 
-    # print (json.dumps(ctx_result, indent=4))
     return ctx_result
 
 
